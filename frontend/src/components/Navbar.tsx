@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X, Zap } from "lucide-react";
 import { whatsappLink } from "../lib/whatsapp";
+import { useAuth } from "../context/AuthContext";
+import { Link } from "react-router-dom";
 
 const LINKS = [
   { href: "#servicios", label: "Servicios" },
@@ -11,6 +13,7 @@ const LINKS = [
 ];
 
 export default function Navbar() {
+  const { usuario, cerrarSesion } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -53,19 +56,49 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Right side */}
-        <div className="hidden items-center gap-3 md:flex">
-          <a
-            href={whatsappLink("Hola, quiero más información")}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-full bg-circuit px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-signal"
-          >
-            Escríbenos →
-          </a>
+        {/* Desktop Right side (Auth) */}
+        <div className="hidden items-center gap-4 md:flex">
+          {usuario ? (
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-ink/60 font-medium">
+                Hola, <span className="font-semibold text-ink">{usuario.nombre}</span>
+              </span>
+              {usuario.rol === "admin" && (
+                <Link
+                  to="/admin/dashboard"
+                  className="rounded-full border border-mist bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-mist"
+                >
+                  Panel
+                </Link>
+              )}
+              <button
+                onClick={cerrarSesion}
+                className="rounded-full bg-mist/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="text-xs font-semibold text-ink/80 hover:text-ink transition-colors"
+              >
+                Iniciar sesión
+              </Link>
+              <a
+                href={whatsappLink("Hola, quiero más información")}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full bg-circuit px-5 py-2.5 text-sm font-medium text-paper transition-colors hover:bg-signal"
+              >
+                Escríbenos →
+              </a>
+            </>
+          )}
         </div>
 
-        {/* Mobile toggle */}
+        {/* Mobile menu toggle */}
         <button
           aria-label={open ? "Cerrar menú" : "Abrir menú"}
           onClick={() => setOpen((v) => !v)}
@@ -106,14 +139,59 @@ export default function Navbar() {
                   {l.label}
                 </a>
               ))}
-              <a
-                href={whatsappLink("Hola, quiero más información")}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-2 rounded-full bg-circuit px-5 py-3 text-center text-sm font-medium text-paper"
-              >
-                Escríbenos por WhatsApp
-              </a>
+
+              <div className="border-t border-mist/60 my-2 pt-3 flex flex-col gap-2">
+                {usuario ? (
+                  <>
+                    <div className="px-2 py-1 text-sm text-ink/60">
+                      Usuario: <span className="font-bold text-ink">{usuario.nombre}</span> ({usuario.rol === "admin" ? "Admin" : "Cliente"})
+                    </div>
+                    {usuario.rol === "admin" && (
+                      <Link
+                        to="/admin/dashboard"
+                        onClick={() => setOpen(false)}
+                        className="rounded-lg px-2 py-3 text-base text-signal font-semibold hover:bg-mist/60"
+                      >
+                        Ir al Panel de Administración
+                      </Link>
+                    )}
+                    <button
+                      onClick={() => {
+                        cerrarSesion();
+                        setOpen(false);
+                      }}
+                      className="w-full text-left rounded-lg px-2 py-3 text-base text-red-600 font-semibold hover:bg-red-50"
+                    >
+                      Cerrar sesión
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-2 py-3 text-base text-ink/80 font-semibold hover:bg-mist/60"
+                    >
+                      Iniciar sesión
+                    </Link>
+                    <Link
+                      to="/registro"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-2 py-3 text-base text-signal font-semibold hover:bg-mist/60"
+                    >
+                      Crear cuenta
+                    </Link>
+                    <a
+                      href={whatsappLink("Hola, quiero más información")}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 rounded-full bg-circuit px-5 py-3 text-center text-sm font-medium text-paper"
+                    >
+                      Escríbenos por WhatsApp
+                    </a>
+                  </>
+                )}
+              </div>
             </div>
           </motion.div>
         )}

@@ -2,6 +2,7 @@ require("dotenv").config({ path: __dirname + "/../../.env" });
 const mongoose = require("mongoose");
 const Producto = require("../models/Producto.model");
 const Servicio = require("../models/Servicio.model");
+const Usuario = require("../models/Usuario.model");
 const conectarDB = require("./db");
 
 const productosSeed = [
@@ -105,12 +106,23 @@ const sembrarDatos = async () => {
     // Limpiar colecciones anteriores
     await Producto.deleteMany();
     await Servicio.deleteMany();
-    console.log("🧹 Base de datos limpiada.");
+    
+    // Limpiar administradores anteriores para asegurar administrador único
+    await Usuario.deleteMany({ rol: "admin" });
+    console.log("🧹 Base de datos limpiada (Productos, Servicios y Admins).");
 
     // Insertar datos
     await Producto.insertMany(productosSeed);
     await Servicio.insertMany(serviciosSeed);
-    console.log("🌱 Datos iniciales sembrados con éxito.");
+    
+    // Sembrar administrador único
+    await Usuario.create({
+      nombre: "José Jimmy Roncancio",
+      email: "jjimmyroncancio@gmail.com",
+      password: "AE34#Du9",
+      rol: "admin"
+    });
+    console.log("🌱 Datos iniciales y Administrador Único sembrados con éxito.");
 
     mongoose.connection.close();
     console.log("🔌 Conexión cerrada.");

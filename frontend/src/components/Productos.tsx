@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { categoriasProductos } from "../data/catalogo";
 import { whatsappLink } from "../lib/whatsapp";
 import { SectionHeading } from "./Servicios";
@@ -50,6 +52,9 @@ type ProductoDB = {
 };
 
 export default function Productos() {
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
+
   const [activa, setActiva] = useState<(typeof categoriasProductos)[number]>("Todos");
   const [productos, setProductos] = useState<ProductoDB[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -76,6 +81,17 @@ export default function Productos() {
     }
     cargarProductos();
   }, []);
+
+  const handleConsultar = (pNombre: string) => {
+    if (!usuario) {
+      // Exigir inicio de sesión / creación de cuenta
+      navigate(`/login?redirect=${encodeURIComponent("/#productos")}`);
+      return;
+    }
+    // Redirigir a WhatsApp si ya está logueado
+    const link = whatsappLink(`Hola, quiero consultar disponibilidad del producto: ${pNombre}`);
+    window.open(link, "_blank", "noreferrer");
+  };
 
   const categoriaDb = CATEGORY_MAP_TO_DB[activa];
   const filtrados =
@@ -160,14 +176,12 @@ export default function Productos() {
                   </div>
                   <div className="flex items-center justify-between border-t border-mist/50 pt-4">
                     <span className="font-mono text-base text-ink">{formatoPrecio(p.precio)}</span>
-                    <a
-                      href={whatsappLink(`Hola, quiero consultar por: ${p.nombre}`)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full bg-mist px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-circuit hover:text-paper"
+                    <button
+                      onClick={() => handleConsultar(p.nombre)}
+                      className="cursor-pointer rounded-full bg-mist px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-circuit hover:text-paper"
                     >
                       Consultar
-                    </a>
+                    </button>
                   </div>
                 </div>
               </motion.div>

@@ -8,10 +8,14 @@ const {
   eliminarProducto,
 } = require("../controllers/productos.controller");
 
+const { verificarToken, esAdmin } = require("../middlewares/auth.middleware");
+
 router.get("/", obtenerProductos);
 router.get("/:id", obtenerProductoPorId);
-router.post("/", crearProducto);
-router.put("/:id", actualizarProducto);
-router.delete("/:id", eliminarProducto);
+
+// Rutas protegidas para administrador
+router.post("/", verificarToken, esAdmin, crearProducto);
+router.put("/:id", verificarToken, esAdmin, actualizarProducto);
+router.delete("/:id", verificarToken, esAdmin, eliminarProducto);
 
 module.exports = router;

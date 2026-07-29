@@ -1,3 +1,4 @@
+import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Servicios from "./components/Servicios";
@@ -7,10 +8,13 @@ import Testimonios from "./components/Testimonios";
 import Contacto from "./components/Contacto";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import Login from "./components/admin/Login";
+import Registro from "./components/admin/Registro";
+import Dashboard from "./components/admin/Dashboard";
 
-function App() {
+function LandingPage() {
   return (
-    <div className="min-h-screen bg-paper selection:bg-spark/40 selection:text-ink">
+    <>
       <Navbar />
       <main>
         <Hero />
@@ -22,6 +26,19 @@ function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+    </>
+  );
+}
+
+function App() {
+  return (
+    <div className="min-h-screen bg-paper selection:bg-spark/40 selection:text-ink">
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
+        <Route path="/admin/dashboard" element={<Dashboard />} />
+      </Routes>
     </div>
   );
 }

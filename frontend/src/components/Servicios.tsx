@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { Wrench, Smartphone, Monitor, Laptop, Tv, Printer } from "lucide-react";
 import { whatsappLink } from "../lib/whatsapp";
 
@@ -35,6 +37,9 @@ type ServicioDB = {
 };
 
 export default function Servicios() {
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
+
   const [servicios, setServicios] = useState<ServicioDB[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(false);
@@ -47,7 +52,6 @@ export default function Servicios() {
         const res = await fetch(`${API_URL}/api/servicios`);
         const data = await res.json();
         if (data.exito) {
-          // Filtrar solo los servicios activos
           setServicios(data.servicios.filter((s: ServicioDB) => s.activo));
         } else {
           setError(true);
@@ -61,6 +65,17 @@ export default function Servicios() {
     }
     cargarServicios();
   }, []);
+
+  const handleCotizar = (sNombre: string) => {
+    if (!usuario) {
+      // Exigir inicio de sesión
+      navigate(`/login?redirect=${encodeURIComponent("/#servicios")}`);
+      return;
+    }
+    // Redirigir a WhatsApp si ya está logueado
+    const link = whatsappLink(`Hola, quiero cotizar el servicio técnico de: ${sNombre}`);
+    window.open(link, "_blank", "noreferrer");
+  };
 
   const formatoPrecio = (valor: number) => {
     return new Intl.NumberFormat("es-CO", {
@@ -128,14 +143,12 @@ export default function Servicios() {
                       {s.precioAproximado > 0 ? `desde · ${s.tiempoEstimado}` : `tiempo · ${s.tiempoEstimado}`}
                     </p>
                   </div>
-                  <a
-                    href={whatsappLink(`Hola, quiero cotizar: ${s.nombre}`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-medium text-signal transition-colors hover:text-circuit"
+                  <button
+                    onClick={() => handleCotizar(s.nombre)}
+                    className="cursor-pointer text-sm font-medium text-signal transition-colors hover:text-circuit"
                   >
                     Cotizar →
-                  </a>
+                  </button>
                 </div>
               </motion.div>
             );

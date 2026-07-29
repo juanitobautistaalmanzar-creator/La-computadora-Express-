@@ -8,6 +8,7 @@ const conectarDB = require("./src/config/db");
 const productosRoutes = require("./src/routes/productos.routes");
 const serviciosRoutes = require("./src/routes/servicios.routes");
 const contactoRoutes = require("./src/routes/contacto.routes");
+const authRoutes = require("./src/routes/auth.routes");
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get("/", (req, res) => {
 app.use("/api/productos", productosRoutes);
 app.use("/api/servicios", serviciosRoutes);
 app.use("/api/contacto", contactoRoutes);
+app.use("/api/auth", authRoutes);
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {
