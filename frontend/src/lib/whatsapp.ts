@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "573000000000"; // TODO: reemplazar por el número real del negocio
+const WHATSAPP_NUMBER = "573132506003";
 
 export function whatsappLink(mensaje: string) {
   const texto = encodeURIComponent(mensaje);

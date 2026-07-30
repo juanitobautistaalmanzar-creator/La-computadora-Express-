@@ -73,7 +73,9 @@ export default function Servicios() {
       return;
     }
     // Redirigir a WhatsApp si ya está logueado
-    const link = whatsappLink(`Hola, quiero cotizar el servicio técnico de: ${sNombre}`);
+    const link = whatsappLink(
+      `Hola, soy ${usuario.nombre}. Quiero cotizar el servicio técnico de: ${sNombre}`
+    );
     window.open(link, "_blank", "noreferrer");
   };
 

@@ -89,7 +89,9 @@ export default function Productos() {
       return;
     }
     // Redirigir a WhatsApp si ya está logueado
-    const link = whatsappLink(`Hola, quiero consultar disponibilidad del producto: ${pNombre}`);
+    const link = whatsappLink(
+      `Hola, soy ${usuario.nombre}. Quiero consultar disponibilidad y comprar el producto: ${pNombre}`
+    );
     window.open(link, "_blank", "noreferrer");
   };
 
