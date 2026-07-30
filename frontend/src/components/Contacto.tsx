@@ -66,7 +66,7 @@ export default function Contacto() {
           >
             <InfoCard icon={MapPin} title="Ubicación" text="Bogotá, Colombia — dirección exacta al confirmar cita" />
             <InfoCard icon={Clock} title="Horario" text="Lunes a sábado, 9:00 a.m. – 6:00 p.m." />
-            <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 300 000 0000" />
+            <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 3132506003" />
           </motion.div>
 
           {/* Form */}

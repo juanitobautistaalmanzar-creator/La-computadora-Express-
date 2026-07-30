@@ -108,6 +108,7 @@ export default function Dashboard() {
 
   const [guardando, setGuardando] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
 
   // Verificar autenticación
   useEffect(() => {
@@ -205,6 +206,42 @@ export default function Dashboard() {
       });
     }
     setModalAbierto(true);
+  };
+
+  // Subir imagen a Cloudinary por medio del backend
+  const handleUploadImagen = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setSubiendoImagen(true);
+    setFormError(null);
+
+    const formData = new FormData();
+    formData.append("imagen", file);
+
+    try {
+      const res = await fetch(`${API_URL}/api/productos/upload`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.exito) {
+        setFormError(data.mensaje ?? "Ocurrió un error al subir la imagen.");
+        return;
+      }
+
+      setFormProd((prev) => ({ ...prev, imagen: data.url }));
+    } catch (err) {
+      console.error("Error al subir imagen:", err);
+      setFormError("Error de red al intentar subir la imagen.");
+    } finally {
+      setSubiendoImagen(false);
+    }
   };
 
   // Guardar datos (Crear o Editar)
@@ -412,9 +449,24 @@ export default function Dashboard() {
                       productos.map((p) => (
                         <tr key={p._id} className="hover:bg-paper/40">
                           <td className="p-4">
-                            <div className="font-semibold text-ink">{p.nombre}</div>
-                            <div className="text-xs text-ink/45 line-clamp-1 max-w-xs">
-                              {p.descripcion}
+                            <div className="flex items-center gap-3">
+                              {p.imagen ? (
+                                <img
+                                  src={p.imagen}
+                                  alt={p.nombre}
+                                  className="h-10 w-10 shrink-0 rounded-lg object-cover border border-mist/80 bg-paper"
+                                />
+                              ) : (
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-mist bg-paper/60 text-[10px] font-bold text-ink/40">
+                                  SIN IMG
+                                </div>
+                              )}
+                              <div>
+                                <div className="font-semibold text-ink leading-snug">{p.nombre}</div>
+                                <div className="text-xs text-ink/45 line-clamp-1 max-w-xs">
+                                  {p.descripcion}
+                                </div>
+                              </div>
                             </div>
                           </td>
                           <td className="p-4 capitalize font-mono text-xs text-signal">
@@ -595,17 +647,48 @@ export default function Dashboard() {
                       </div>
                     </div>
 
+                    {/* Subida de Imagen a Cloudinary */}
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-ink/60">
-                        Imagen URL (opcional)
+                      <label className="mb-1.5 block text-xs font-medium text-ink/60">
+                        Imagen del Producto
                       </label>
-                      <input
-                        type="text"
-                        placeholder="/images/productos/celular.jpg"
-                        value={formProd.imagen}
-                        onChange={(e) => setFormProd({ ...formProd, imagen: e.target.value })}
-                        className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
-                      />
+                      {formProd.imagen ? (
+                        <div className="relative flex items-center gap-4 rounded-xl border border-mist bg-paper p-3">
+                          <img
+                            src={formProd.imagen}
+                            alt="Vista previa"
+                            className="h-16 w-16 rounded-lg object-cover border border-mist/80 bg-white"
+                          />
+                          <div className="flex flex-col">
+                            <span className="text-xs font-semibold text-ink">Imagen subida con éxito</span>
+                            <button
+                              type="button"
+                              onClick={() => setFormProd((prev) => ({ ...prev, imagen: "" }))}
+                              className="mt-1 text-left text-xs font-medium text-red-600 hover:underline"
+                            >
+                              Eliminar imagen
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative flex flex-col items-center justify-center rounded-xl border border-dashed border-mist bg-paper/50 py-6 px-4 text-center transition-colors hover:bg-paper cursor-pointer">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleUploadImagen}
+                            disabled={subiendoImagen}
+                            className="absolute inset-0 cursor-pointer opacity-0"
+                          />
+                          {subiendoImagen ? (
+                            <p className="text-xs text-ink/60 animate-pulse">Subiendo imagen a la nube...</p>
+                          ) : (
+                            <>
+                              <span className="text-xs font-semibold text-signal">Selecciona una imagen</span>
+                              <span className="mt-0.5 text-[10px] text-ink/40">PNG, JPG, JPEG hasta 5MB</span>
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
 
                     <div>
@@ -749,7 +832,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     type="submit"
-                    disabled={guardando}
+                    disabled={guardando || subiendoImagen}
                     className="flex items-center gap-1.5 rounded-full bg-ink px-6 py-2 text-xs font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
                   >
                     {guardando ? (

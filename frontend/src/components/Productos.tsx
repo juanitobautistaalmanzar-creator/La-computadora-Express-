@@ -49,6 +49,7 @@ type ProductoDB = {
   precio: number;
   categoria: string;
   disponible: boolean;
+  imagen?: string;
 };
 
 export default function Productos() {
@@ -158,14 +159,24 @@ export default function Productos() {
                 transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
                 className="flex flex-col overflow-hidden rounded-2xl border border-mist bg-white transition-all hover:shadow-md"
               >
-                <div
-                  className={`flex h-36 items-center justify-center bg-gradient-to-br ${
-                    GRADIENTS[p.categoria] ?? "from-mist to-white"
-                  }`}
-                >
-                  <span className="font-mono text-xs uppercase tracking-widest text-ink/40">
-                    {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
-                  </span>
+                <div className="relative h-36 overflow-hidden bg-gradient-to-br from-mist to-white flex items-center justify-center">
+                  {p.imagen ? (
+                    <img
+                      src={p.imagen}
+                      alt={p.nombre}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  ) : (
+                    <div
+                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${
+                        GRADIENTS[p.categoria] ?? "from-mist to-white"
+                      }`}
+                    >
+                      <span className="font-mono text-xs uppercase tracking-widest text-ink/40">
+                        {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-col flex-1 p-6">
                   <div className="flex-1">
