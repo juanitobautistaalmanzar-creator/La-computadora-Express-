@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { categoriasProductos } from "../data/catalogo";
 import { whatsappLink } from "../lib/whatsapp";
 import { SectionHeading } from "./Servicios";
+import { Sparkles, RotateCcw } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -85,14 +86,10 @@ export default function Productos() {
 
   const handleConsultar = (pNombre: string) => {
     if (!usuario) {
-      // Exigir inicio de sesión / creación de cuenta
       navigate(`/login?redirect=${encodeURIComponent("/#productos")}`);
       return;
     }
-    // Redirigir a WhatsApp si ya está logueado
-    const link = whatsappLink(
-      `Hola, soy ${usuario.nombre}. Quiero consultar disponibilidad y comprar el producto: ${pNombre}`
-    );
+    const link = whatsappLink(`Hola, soy ${usuario.nombre}. Quiero consultar disponibilidad y comprar el producto: ${pNombre}`);
     window.open(link, "_blank", "noreferrer");
   };
 
@@ -148,60 +145,202 @@ export default function Productos() {
             <p className="text-ink/60">No hay productos disponibles en esta categoría.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {filtrados.map((p, i) => (
-              <motion.div
+              <TarjetaProducto
                 key={p._id}
-                layout
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
-                className="flex flex-col overflow-hidden rounded-2xl border border-mist bg-white transition-all hover:shadow-md"
-              >
-                <div className="relative h-36 overflow-hidden bg-gradient-to-br from-mist to-white flex items-center justify-center">
-                  {p.imagen ? (
-                    <img
-                      src={p.imagen}
-                      alt={p.nombre}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
-                    />
-                  ) : (
-                    <div
-                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${
-                        GRADIENTS[p.categoria] ?? "from-mist to-white"
-                      }`}
-                    >
-                      <span className="font-mono text-xs uppercase tracking-widest text-ink/40">
-                        {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col flex-1 p-6">
-                  <div className="flex-1">
-                    <h3 className="mb-1 line-clamp-1 font-display text-base font-semibold text-ink">
-                      {p.nombre}
-                    </h3>
-                    <p className="mb-4 line-clamp-2 text-sm text-ink/55 min-h-[2.5rem]">
-                      {p.descripcion}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-mist/50 pt-4">
-                    <span className="font-mono text-base text-ink">{formatoPrecio(p.precio)}</span>
-                    <button
-                      onClick={() => handleConsultar(p.nombre)}
-                      className="cursor-pointer rounded-full bg-mist px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-circuit hover:text-paper"
-                    >
-                      Consultar
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
+                p={p}
+                i={i}
+                handleConsultar={handleConsultar}
+                formatoPrecio={formatoPrecio}
+              />
             ))}
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+function TarjetaProducto({
+  p,
+  i,
+  handleConsultar,
+  formatoPrecio,
+}: {
+  p: ProductoDB;
+  i: number;
+  handleConsultar: (nombre: string) => void;
+  formatoPrecio: (val: number) => string;
+}) {
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
+      className="w-full h-[410px] [perspective:1000px]"
+    >
+      <motion.div
+        className="relative w-full h-full"
+        style={{ transformStyle: "preserve-3d" }}
+        animate={{ rotateY: isFlipped ? 180 : 0 }}
+        transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
+      >
+        {/* CARA FRONTAL */}
+        <div
+          className="absolute inset-0 w-full h-full flex flex-col overflow-hidden rounded-2xl border border-mist bg-white"
+          style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+        >
+          {/* Card Header (Imagen o Gradiente) */}
+          <div className="relative h-36 overflow-hidden bg-gradient-to-br from-mist to-white flex items-center justify-center">
+            {p.imagen ? (
+              <img
+                src={p.imagen}
+                alt={p.nombre}
+                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+            ) : (
+              <div
+                className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${
+                  GRADIENTS[p.categoria] ?? "from-mist to-white"
+                }`}
+              >
+                <span className="font-mono text-xs uppercase tracking-widest text-ink/40">
+                  {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Card Body */}
+          <div className="flex flex-col flex-1 p-6 justify-between">
+            <div className="flex-1">
+              <span className="font-mono text-[9px] uppercase tracking-widest text-signal">
+                {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
+              </span>
+              <h3 className="mt-0.5 mb-1 line-clamp-1 font-display text-base font-semibold text-ink">
+                {p.nombre}
+              </h3>
+              <p className="line-clamp-2 text-xs text-ink/55 min-h-[2rem]">
+                {p.descripcion}
+              </p>
+            </div>
+
+            <div className="border-t border-mist/50 pt-4 mt-auto">
+              <span className="block font-mono text-base font-bold text-ink mb-4">
+                {formatoPrecio(p.precio)}
+              </span>
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsFlipped(true);
+                  }}
+                  className="flex flex-1 items-center justify-center gap-1 rounded-full border border-mist bg-white py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-mist cursor-pointer"
+                >
+                  <Sparkles size={13} className="text-signal animate-pulse" />
+                  Ver más
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleConsultar(p.nombre);
+                  }}
+                  className="flex flex-1 items-center justify-center rounded-full bg-ink py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
+                >
+                  Consultar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* CARA TRASERA */}
+        <div
+          className="absolute inset-0 w-full h-full flex flex-col justify-between overflow-hidden rounded-2xl bg-circuit p-6 text-white"
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+            WebkitTransform: "rotateY(180deg)",
+          }}
+        >
+          {/* Header de la parte trasera */}
+          <div className="flex items-start justify-between">
+            <div>
+              <span className="font-mono text-[9px] uppercase tracking-widest text-spark">
+                {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
+              </span>
+              <h3 className="font-display text-base font-bold text-white line-clamp-1 leading-snug">
+                {p.nombre}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFlipped(false);
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              title="Volver"
+            >
+              <RotateCcw size={14} />
+            </button>
+          </div>
+
+          {/* Características */}
+          <div className="my-4 flex-1 overflow-y-auto pr-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-2">
+              Detalles del equipo:
+            </p>
+            <ul className="space-y-2">
+              {p.descripcion.split("·").map((carac, idx) => (
+                <li key={idx} className="flex items-start gap-2 text-xs text-white/95 leading-relaxed">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-spark" />
+                  <span>{carac.trim()}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Footer de la parte trasera */}
+          <div className="border-t border-white/10 pt-4 mt-auto">
+            <span className="block font-mono text-base font-bold text-spark mb-4">
+              {formatoPrecio(p.precio)}
+            </span>
+
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsFlipped(false);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-transparent hover:bg-white/10 text-white transition-colors cursor-pointer"
+                title="Volver"
+              >
+                <RotateCcw size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleConsultar(p.nombre);
+                }}
+                className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-white py-2.5 text-xs font-bold text-circuit hover:bg-spark hover:text-ink transition-colors cursor-pointer"
+              >
+                Consultar
+              </button>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
