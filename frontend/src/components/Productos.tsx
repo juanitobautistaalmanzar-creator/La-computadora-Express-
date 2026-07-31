@@ -195,20 +195,20 @@ function TarjetaProducto({
           style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
         >
           {/* Card Header (Imagen o Gradiente) */}
-          <div className="relative h-36 overflow-hidden bg-gradient-to-br from-mist to-white flex items-center justify-center">
+          <div className="relative h-44 w-full bg-mist/30 flex items-center justify-center overflow-hidden border-b border-mist/40 p-2">
             {p.imagen ? (
               <img
                 src={p.imagen}
                 alt={p.nombre}
-                className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                className="h-full w-full object-contain transition-transform duration-500 hover:scale-105"
               />
             ) : (
               <div
-                className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${
+                className={`flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br ${
                   GRADIENTS[p.categoria] ?? "from-mist to-white"
                 }`}
               >
-                <span className="font-mono text-xs uppercase tracking-widest text-ink/40">
+                <span className="font-mono text-[10px] uppercase tracking-widest text-ink/40">
                   {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
                 </span>
               </div>
@@ -216,21 +216,21 @@ function TarjetaProducto({
           </div>
 
           {/* Card Body */}
-          <div className="flex flex-col flex-1 p-6 justify-between">
+          <div className="flex flex-col flex-1 p-5 justify-between">
             <div className="flex-1">
               <span className="font-mono text-[9px] uppercase tracking-widest text-signal">
                 {CATEGORY_MAP_TO_UI[p.categoria] ?? p.categoria}
               </span>
-              <h3 className="mt-0.5 mb-1 line-clamp-1 font-display text-base font-semibold text-ink">
+              <h3 className="mt-0.5 mb-0.5 line-clamp-1 font-display text-base font-semibold text-ink">
                 {p.nombre}
               </h3>
-              <p className="line-clamp-2 text-xs text-ink/55 min-h-[2rem]">
+              <p className="line-clamp-2 text-xs text-ink/55 min-h-[2rem] mb-2">
                 {p.descripcion}
               </p>
             </div>
 
-            <div className="border-t border-mist/50 pt-4 mt-auto">
-              <span className="block font-mono text-base font-bold text-ink mb-4">
+            <div className="border-t border-mist/50 pt-3 mt-auto">
+              <span className="block font-mono text-base font-bold text-ink mb-3">
                 {formatoPrecio(p.precio)}
               </span>
 
