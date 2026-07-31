@@ -10,7 +10,9 @@ export default function Registro() {
   const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/";
+  const rawRedirect = searchParams.get("redirect") ?? "/";
+  // Evitar vulnerabilidad de redirección abierta (Open Redirect)
+  const redirect = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";
 
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");

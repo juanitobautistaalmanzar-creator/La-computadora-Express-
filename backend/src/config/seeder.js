@@ -119,7 +119,7 @@ const sembrarDatos = async () => {
     await Usuario.create({
       nombre: "José Jimmy Roncancio",
       email: "jjimmyroncancio@gmail.com",
-      password: "AE34#Du9",
+      password: process.env.ADMIN_SEED_PASSWORD || "AE34#Du9",
       rol: "admin"
     });
     console.log("🌱 Datos iniciales y Administrador Único sembrados con éxito.");
