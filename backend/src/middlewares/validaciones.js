@@ -99,5 +99,56 @@ const validarLogin = [
   },
 ];
 
-module.exports = { validarContacto, validarRegistro, validarLogin };
+const validarSolicitudRestablecer = [
+  body("email")
+    .trim()
+    .notEmpty()
+    .withMessage("El correo electrónico es obligatorio")
+    .isEmail()
+    .withMessage("El correo electrónico no es válido"),
+
+  (req, res, next) => {
+    const errores = validationResult(req);
+    if (!errores.isEmpty()) {
+      return res.status(400).json({
+        exito: false,
+        errores: errores.array().map((e) => e.msg),
+      });
+    }
+    next();
+  },
+];
+
+const validarCambioPassword = [
+  body("token")
+    .trim()
+    .notEmpty()
+    .withMessage("El token es obligatorio"),
+
+  body("password")
+    .trim()
+    .notEmpty()
+    .withMessage("La contraseña es obligatoria")
+    .isLength({ min: 6 })
+    .withMessage("La contraseña debe tener al menos 6 caracteres"),
+
+  (req, res, next) => {
+    const errores = validationResult(req);
+    if (!errores.isEmpty()) {
+      return res.status(400).json({
+        exito: false,
+        errores: errores.array().map((e) => e.msg),
+      });
+    }
+    next();
+  },
+];
+
+module.exports = {
+  validarContacto,
+  validarRegistro,
+  validarLogin,
+  validarSolicitudRestablecer,
+  validarCambioPassword,
+};
 

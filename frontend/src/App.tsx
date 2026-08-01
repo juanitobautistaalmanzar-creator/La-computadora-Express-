@@ -11,6 +11,8 @@ import WhatsAppButton from "./components/WhatsAppButton";
 import Login from "./components/admin/Login";
 import Registro from "./components/admin/Registro";
 import Dashboard from "./components/admin/Dashboard";
+import OlvidePassword from "./components/admin/OlvidePassword";
+import RestablecerPassword from "./components/admin/RestablecerPassword";
 
 function LandingPage() {
   return (
@@ -38,6 +40,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/admin/dashboard" element={<Dashboard />} />
+        <Route path="/olvide-password" element={<OlvidePassword />} />
+        <Route path="/restablecer-password" element={<RestablecerPassword />} />
       </Routes>
     </div>
   );

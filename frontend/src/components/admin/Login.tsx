@@ -129,6 +129,14 @@ export default function Login() {
                 className="w-full rounded-xl border border-mist bg-paper py-3.5 pr-4 pl-12 text-sm text-ink outline-none transition-colors placeholder:text-ink/35 focus:border-signal"
               />
             </div>
+            <div className="mt-2 text-right">
+              <Link
+                to={`/olvide-password?redirect=${encodeURIComponent(redirect)}`}
+                className="text-xs font-medium text-signal hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
           </div>
 
           <button

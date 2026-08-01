@@ -26,6 +26,12 @@ const usuarioSchema = new mongoose.Schema(
       enum: ["admin", "cliente"],
       default: "cliente",
     },
+    restablecerPasswordToken: {
+      type: String,
+    },
+    restablecerPasswordExpiracion: {
+      type: Date,
+    },
   },
   { timestamps: true }
 );
