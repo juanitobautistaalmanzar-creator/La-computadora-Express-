@@ -91,11 +91,13 @@ const solicitarRestablecerPassword = async (req, res) => {
     usuario.restablecerPasswordExpiracion = Date.now() + 3600000;
     await usuario.save();
 
-    // Enviar correo
-    await enviarCorreoRestablecerPassword({
+    // Enviar correo en segundo plano
+    enviarCorreoRestablecerPassword({
       email: usuario.email,
       nombre: usuario.nombre,
       token,
+    }).catch((errorCorreo) => {
+      console.error("⚠️ El correo de recuperación no pudo enviarse:", errorCorreo.message);
     });
 
     res.json({
