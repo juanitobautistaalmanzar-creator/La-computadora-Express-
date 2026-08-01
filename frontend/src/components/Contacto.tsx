@@ -1,49 +1,25 @@
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 import { motion } from "motion/react";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { SectionHeading } from "./Servicios";
-
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
-
-type Estado = "idle" | "enviando" | "exito" | "error";
+import { whatsappLink } from "../lib/whatsapp";
 
 export default function Contacto() {
-  const [estado, setEstado] = useState<Estado>("idle");
-  const [errores, setErrores] = useState<string[]>([]);
-
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setEstado("enviando");
-    setErrores([]);
 
     const form = new FormData(e.currentTarget);
-    const payload = {
-      nombre: form.get("nombre"),
-      correo: form.get("correo"),
-      telefono: form.get("telefono"),
-      mensaje: form.get("mensaje"),
-    };
+    const nombre = form.get("nombre") as string;
+    const correo = form.get("correo") as string;
+    const telefono = form.get("telefono") as string;
+    const mensaje = form.get("mensaje") as string;
 
-    try {
-      const res = await fetch(`${API_URL}/api/contacto`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
+    const telefonoTexto = telefono ? ` y mi teléfono es ${telefono}` : "";
+    const mensajeWa = `Hola, soy ${nombre}. Mi correo es ${correo}${telefonoTexto}. Te escribo por lo siguiente:\n\n${mensaje}`;
+    const link = whatsappLink(mensajeWa);
 
-      if (!res.ok || !data.exito) {
-        setErrores(data.errores ?? [data.mensaje ?? "Ocurrió un error, intenta de nuevo."]);
-        setEstado("error");
-        return;
-      }
-
-      setEstado("exito");
-      e.currentTarget.reset();
-    } catch {
-      setErrores(["No pudimos conectar con el servidor. Intenta de nuevo en un momento."]);
-      setEstado("error");
-    }
+    // Redirigir de inmediato a WhatsApp sin pasar por el servidor
+    window.location.href = link;
   }
 
   return (
@@ -66,7 +42,7 @@ export default function Contacto() {
           >
             <InfoCard icon={MapPin} title="Ubicación" text="Bogotá, Colombia — dirección exacta al confirmar cita" />
             <InfoCard icon={Clock} title="Horario" text="Lunes a sábado, 9:00 a.m. – 6:00 p.m." />
-            <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 3132506003" />
+            <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 313 250 6003" />
           </motion.div>
 
           {/* Form */}
@@ -94,26 +70,11 @@ export default function Contacto() {
               />
             </div>
 
-            {estado === "error" && (
-              <ul className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
-                {errores.map((err) => (
-                  <li key={err}>{err}</li>
-                ))}
-              </ul>
-            )}
-
-            {estado === "exito" && (
-              <p className="rounded-lg bg-signal/10 px-4 py-3 text-sm text-circuit">
-                ¡Gracias! Recibimos tu mensaje y te contactaremos pronto.
-              </p>
-            )}
-
             <button
               type="submit"
-              disabled={estado === "enviando"}
-              className="w-full rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="w-full rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 cursor-pointer"
             >
-              {estado === "enviando" ? "Enviando..." : "Enviar mensaje"}
+              Enviar mensaje
             </button>
           </motion.form>
         </div>

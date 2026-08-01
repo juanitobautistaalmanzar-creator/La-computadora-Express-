@@ -1,5 +1,4 @@
 const Contacto = require("../models/Contacto.model");
-const { enviarCorreoContacto } = require("../config/mailer");
 
 // POST /api/contacto
 const crearMensajeContacto = async (req, res) => {
@@ -7,11 +6,6 @@ const crearMensajeContacto = async (req, res) => {
 
   try {
     const nuevoMensaje = await Contacto.create({ nombre, correo, telefono, mensaje });
-
-    // Intentamos enviar el correo en segundo plano para no bloquear la respuesta al cliente
-    enviarCorreoContacto({ nombre, correo, telefono, mensaje }).catch((errorCorreo) => {
-      console.error("⚠️ El mensaje se guardó pero el correo no pudo enviarse:", errorCorreo.message);
-    });
 
     res.status(201).json({
       exito: true,
