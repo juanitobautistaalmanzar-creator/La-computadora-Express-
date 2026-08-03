@@ -13,6 +13,7 @@ import Registro from "./components/admin/Registro";
 import Dashboard from "./components/admin/Dashboard";
 import OlvidePassword from "./components/admin/OlvidePassword";
 import RestablecerPassword from "./components/admin/RestablecerPassword";
+import CartSidebar from "./components/CartSidebar";
 
 function LandingPage() {
   return (
@@ -43,6 +44,7 @@ function App() {
         <Route path="/olvide-password" element={<OlvidePassword />} />
         <Route path="/restablecer-password" element={<RestablecerPassword />} />
       </Routes>
+      <CartSidebar />
     </div>
   );
 }

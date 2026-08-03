@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X, Zap } from "lucide-react";
+import { Menu, X, Zap, ShoppingCart } from "lucide-react";
 import { whatsappLink } from "../lib/whatsapp";
 import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 import { Link } from "react-router-dom";
 
 const LINKS = [
@@ -14,6 +15,7 @@ const LINKS = [
 
 export default function Navbar() {
   const { usuario, cerrarSesion } = useAuth();
+  const { totalItems, setIsCartOpen } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -56,8 +58,22 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop Right side (Auth) */}
+        {/* Desktop Right side (Auth & Cart) */}
         <div className="hidden items-center gap-4 md:flex">
+          {/* Botón de Carrito (Desktop) */}
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink transition-colors hover:bg-mist/35 cursor-pointer mr-1"
+            aria-label="Abrir carrito"
+          >
+            <ShoppingCart size={16} />
+            {totalItems > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
+                {totalItems}
+              </span>
+            )}
+          </button>
+
           {usuario ? (
             <div className="flex items-center gap-3">
               <span className="text-xs text-ink/60 font-medium">
@@ -98,24 +114,40 @@ export default function Navbar() {
           )}
         </div>
 
-        {/* Mobile menu toggle */}
-        <button
-          aria-label={open ? "Cerrar menú" : "Abrir menú"}
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-mist md:hidden"
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={open ? "close" : "open"}
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.18 }}
-            >
-              {open ? <X size={18} /> : <Menu size={18} />}
-            </motion.span>
-          </AnimatePresence>
-        </button>
+        {/* Mobile Cart & Menu Toggle */}
+        <div className="flex items-center gap-2 md:hidden">
+          {/* Botón de Carrito (Mobile) */}
+          <button
+            onClick={() => setIsCartOpen(true)}
+            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink cursor-pointer"
+            aria-label="Abrir carrito"
+          >
+            <ShoppingCart size={16} />
+            {totalItems > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
+                {totalItems}
+              </span>
+            )}
+          </button>
+
+          <button
+            aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-mist"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={open ? "close" : "open"}
+                initial={{ rotate: -90, opacity: 0 }}
+                animate={{ rotate: 0, opacity: 1 }}
+                exit={{ rotate: 90, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+              >
+                {open ? <X size={18} /> : <Menu size={18} />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}

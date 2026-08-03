@@ -1,12 +1,11 @@
-import { useState, FormEvent } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { useSearchParams, Link } from "react-router-dom";
 import { ArrowLeft, Mail } from "lucide-react";
 import { motion } from "motion/react";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export default function OlvidePassword() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawRedirect = searchParams.get("redirect") ?? "/";
   const redirect = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "/";

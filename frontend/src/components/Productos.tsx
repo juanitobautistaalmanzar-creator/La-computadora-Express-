@@ -1,11 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import { categoriasProductos } from "../data/catalogo";
-import { whatsappLink } from "../lib/whatsapp";
 import { SectionHeading } from "./Servicios";
-import { Sparkles, RotateCcw } from "lucide-react";
+import { Sparkles, RotateCcw, ShoppingCart } from "lucide-react";
+import { useCart } from "../context/CartContext";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -54,9 +52,6 @@ type ProductoDB = {
 };
 
 export default function Productos() {
-  const { usuario } = useAuth();
-  const navigate = useNavigate();
-
   const [activa, setActiva] = useState<(typeof categoriasProductos)[number]>("Todos");
   const [productos, setProductos] = useState<ProductoDB[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -83,15 +78,6 @@ export default function Productos() {
     }
     cargarProductos();
   }, []);
-
-  const handleConsultar = (pNombre: string) => {
-    if (!usuario) {
-      navigate(`/login?redirect=${encodeURIComponent("/#productos")}`);
-      return;
-    }
-    const link = whatsappLink(`Hola, soy ${usuario.nombre}. Quiero consultar disponibilidad y comprar el producto: ${pNombre}`);
-    window.open(link, "_blank", "noreferrer");
-  };
 
   const categoriaDb = CATEGORY_MAP_TO_DB[activa];
   const filtrados =
@@ -151,7 +137,6 @@ export default function Productos() {
                 key={p._id}
                 p={p}
                 i={i}
-                handleConsultar={handleConsultar}
                 formatoPrecio={formatoPrecio}
               />
             ))}
@@ -165,15 +150,14 @@ export default function Productos() {
 function TarjetaProducto({
   p,
   i,
-  handleConsultar,
   formatoPrecio,
 }: {
   p: ProductoDB;
   i: number;
-  handleConsultar: (nombre: string) => void;
   formatoPrecio: (val: number) => string;
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const { agregarProducto } = useCart();
 
   return (
     <motion.div
@@ -250,11 +234,12 @@ function TarjetaProducto({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleConsultar(p.nombre);
+                    agregarProducto(p);
                   }}
-                  className="flex flex-1 items-center justify-center rounded-full bg-ink py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
                 >
-                  Consultar
+                  <ShoppingCart size={13} />
+                  Agregar
                 </button>
               </div>
             </div>
@@ -331,11 +316,12 @@ function TarjetaProducto({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleConsultar(p.nombre);
+                  agregarProducto(p);
                 }}
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-white py-2.5 text-xs font-bold text-circuit hover:bg-spark hover:text-ink transition-colors cursor-pointer"
               >
-                Consultar
+                <ShoppingCart size={13} />
+                Agregar
               </button>
             </div>
           </div>
