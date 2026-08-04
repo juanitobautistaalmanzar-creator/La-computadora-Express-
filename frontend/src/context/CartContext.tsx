@@ -37,33 +37,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [carrito, setCarrito] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Limpiar el carrito si el usuario no ha iniciado sesión o cierra sesión
+  // Limpiar el carrito en memoria si el usuario cierra sesión
   useEffect(() => {
     if (!usuario) {
       setCarrito([]);
-      localStorage.removeItem("ce_carrito");
       setIsCartOpen(false);
     }
   }, [usuario]);
 
-  // Cargar el carrito guardado en localStorage al iniciar
+  // Cargar el carrito específico del usuario al iniciar sesión o cambiar de usuario
   useEffect(() => {
     if (!usuario) return;
-    const carritoGuardado = localStorage.getItem("ce_carrito");
+    const carritoGuardado = localStorage.getItem(`ce_carrito_${usuario.id}`);
     if (carritoGuardado) {
       try {
         setCarrito(JSON.parse(carritoGuardado));
       } catch (err) {
         console.error("Error al restaurar el carrito:", err);
-        localStorage.removeItem("ce_carrito");
       }
+    } else {
+      setCarrito([]);
     }
   }, [usuario]);
 
-  // Guardar en localStorage cuando cambie el carrito
+  // Guardar en localStorage cuando cambie el carrito (específico para el usuario activo)
   const guardarCarrito = (nuevoCarrito: CartItem[]) => {
     setCarrito(nuevoCarrito);
-    localStorage.setItem("ce_carrito", JSON.stringify(nuevoCarrito));
+    if (usuario) {
+      localStorage.setItem(`ce_carrito_${usuario.id}`, JSON.stringify(nuevoCarrito));
+    }
   };
 
   const agregarProducto = (producto: {
