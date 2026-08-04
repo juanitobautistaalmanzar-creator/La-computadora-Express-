@@ -61,18 +61,20 @@ export default function Navbar() {
         {/* Desktop Right side (Auth & Cart) */}
         <div className="hidden items-center gap-4 md:flex">
           {/* Botón de Carrito (Desktop) */}
-          <button
-            onClick={() => setIsCartOpen(true)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink transition-colors hover:bg-mist/35 cursor-pointer mr-1"
-            aria-label="Abrir carrito"
-          >
-            <ShoppingCart size={16} />
-            {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
-                {totalItems}
-              </span>
-            )}
-          </button>
+          {usuario && (
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink transition-colors hover:bg-mist/35 cursor-pointer mr-1"
+              aria-label="Abrir carrito"
+            >
+              <ShoppingCart size={16} />
+              {totalItems > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+          )}
 
           {usuario ? (
             <div className="flex items-center gap-3">
@@ -117,18 +119,20 @@ export default function Navbar() {
         {/* Mobile Cart & Menu Toggle */}
         <div className="flex items-center gap-2 md:hidden">
           {/* Botón de Carrito (Mobile) */}
-          <button
-            onClick={() => setIsCartOpen(true)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink cursor-pointer"
-            aria-label="Abrir carrito"
-          >
-            <ShoppingCart size={16} />
-            {totalItems > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
-                {totalItems}
-              </span>
-            )}
-          </button>
+          {usuario && (
+            <button
+              onClick={() => setIsCartOpen(true)}
+              className="relative flex h-10 w-10 items-center justify-center rounded-full border border-mist bg-white text-ink cursor-pointer"
+              aria-label="Abrir carrito"
+            >
+              <ShoppingCart size={16} />
+              {totalItems > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-signal text-[10px] font-bold text-paper">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+          )}
 
           <button
             aria-label={open ? "Cerrar menú" : "Abrir menú"}

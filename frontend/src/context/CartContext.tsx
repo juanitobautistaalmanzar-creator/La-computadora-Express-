@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import { useAuth } from "./AuthContext";
 
 export type CartItem = {
   _id: string;
@@ -32,11 +33,22 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { usuario } = useAuth();
   const [carrito, setCarrito] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
+  // Limpiar el carrito si el usuario no ha iniciado sesión o cierra sesión
+  useEffect(() => {
+    if (!usuario) {
+      setCarrito([]);
+      localStorage.removeItem("ce_carrito");
+      setIsCartOpen(false);
+    }
+  }, [usuario]);
+
   // Cargar el carrito guardado en localStorage al iniciar
   useEffect(() => {
+    if (!usuario) return;
     const carritoGuardado = localStorage.getItem("ce_carrito");
     if (carritoGuardado) {
       try {
@@ -46,7 +58,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem("ce_carrito");
       }
     }
-  }, []);
+  }, [usuario]);
 
   // Guardar en localStorage cuando cambie el carrito
   const guardarCarrito = (nuevoCarrito: CartItem[]) => {

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { categoriasProductos } from "../data/catalogo";
 import { SectionHeading } from "./Servicios";
 import { Sparkles, RotateCcw, ShoppingCart } from "lucide-react";
@@ -158,6 +160,17 @@ function TarjetaProducto({
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
   const { agregarProducto } = useCart();
+  const { usuario } = useAuth();
+  const navigate = useNavigate();
+
+  const handleAgregar = (e: any) => {
+    e.stopPropagation();
+    if (!usuario) {
+      navigate(`/login?redirect=${encodeURIComponent("/#productos")}`);
+      return;
+    }
+    agregarProducto(p);
+  };
 
   return (
     <motion.div
@@ -232,10 +245,7 @@ function TarjetaProducto({
                 </button>
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    agregarProducto(p);
-                  }}
+                  onClick={handleAgregar}
                   className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
                 >
                   <ShoppingCart size={13} />
@@ -314,10 +324,7 @@ function TarjetaProducto({
               </button>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  agregarProducto(p);
-                }}
+                onClick={handleAgregar}
                 className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-white py-2.5 text-xs font-bold text-circuit hover:bg-spark hover:text-ink transition-colors cursor-pointer"
               >
                 <ShoppingCart size={13} />
