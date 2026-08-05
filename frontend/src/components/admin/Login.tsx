@@ -3,10 +3,17 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { ArrowLeft, KeyRound, Mail } from "lucide-react";
 import { motion } from "motion/react";
+import { useSeo } from "../../hooks/useSeo";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export default function Login() {
+  useSeo({
+    title: "Iniciar Sesión | Computadora Express",
+    description: "Ingresa a tu cuenta de cliente en Computadora Express para gestionar tus compras de tecnología y servicios técnicos en Bogotá.",
+    noIndex: true,
+  });
+
   const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

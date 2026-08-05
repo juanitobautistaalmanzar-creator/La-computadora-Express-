@@ -3,10 +3,17 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { ArrowLeft, KeyRound, Mail, User } from "lucide-react";
 import { motion } from "motion/react";
+import { useSeo } from "../../hooks/useSeo";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export default function Registro() {
+  useSeo({
+    title: "Crear Cuenta | Computadora Express",
+    description: "Regístrate en Computadora Express para realizar compras de tecnología y solicitar servicios técnicos especializados en Bogotá.",
+    noIndex: true,
+  });
+
   const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

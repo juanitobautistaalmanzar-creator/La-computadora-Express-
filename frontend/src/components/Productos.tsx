@@ -6,6 +6,7 @@ import { categoriasProductos } from "../data/catalogo";
 import { SectionHeading } from "./Servicios";
 import { Sparkles, RotateCcw, ShoppingCart } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useSeo } from "../hooks/useSeo";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -54,6 +55,12 @@ type ProductoDB = {
 };
 
 export default function Productos() {
+  useSeo({
+    title: "Catálogo de Equipos y Accesorios | Computadora Express",
+    description: "Explora nuestro catálogo de tecnología. Celulares, computadores, portátiles, televisores y accesorios listos para llevar con garantía en Bogotá.",
+    keywords: "celulares bogota, comprar computador, portatil barato, televisor colombia, accesorios pc",
+  });
+
   const [activa, setActiva] = useState<(typeof categoriasProductos)[number]>("Todos");
   const [productos, setProductos] = useState<ProductoDB[]>([]);
   const [cargando, setCargando] = useState(true);
@@ -95,8 +102,36 @@ export default function Productos() {
     }).format(valor);
   };
 
+  const itemListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Catálogo de Computadora Express",
+    "description": "Lista de celulares, computadores, portátiles, televisores y accesorios de tecnología disponibles.",
+    "numberOfItems": filtrados.length,
+    "itemListElement": filtrados.map((p, idx) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "item": {
+        "@type": "Product",
+        "name": p.nombre,
+        "description": p.descripcion,
+        "image": p.imagen || "https://computadoraexpress.com/favicon.svg",
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "COP",
+          "price": p.precio,
+          "itemCondition": "https://schema.org/NewCondition",
+          "availability": p.disponible ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        },
+      },
+    })),
+  };
+
   return (
     <section id="productos" className="circuit-grid px-6 py-24 md:px-10">
+      <script type="application/ld+json">
+        {JSON.stringify(itemListSchema)}
+      </script>
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           eyebrow="catálogo"

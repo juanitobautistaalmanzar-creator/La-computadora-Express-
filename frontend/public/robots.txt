@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin/dashboard
+Disallow: /login
+Disallow: /registro
+Disallow: /olvide-password
+Disallow: /restablecer-password
+
+Sitemap: https://computadoraexpress.com/sitemap.xml

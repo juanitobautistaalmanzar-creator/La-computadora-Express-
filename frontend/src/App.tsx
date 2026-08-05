@@ -14,10 +14,63 @@ import Dashboard from "./components/admin/Dashboard";
 import OlvidePassword from "./components/admin/OlvidePassword";
 import RestablecerPassword from "./components/admin/RestablecerPassword";
 import CartSidebar from "./components/CartSidebar";
+import { useSeo } from "./hooks/useSeo";
 
 function LandingPage() {
+  useSeo({
+    title: "Computadora Express — Servicio técnico y tecnología en Bogotá",
+    description: "Reparación experta de celulares, computadores, portátiles, televisores e impresoras. Venta de accesorios tecnológicos de alta calidad con garantía.",
+    keywords: "servicio tecnico computadores, reparar celular bogota, mantenimiento portatiles, accesorios tecnologia, computadora express",
+  });
+
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Computadora Express",
+    "image": "https://computadoraexpress.com/favicon.svg",
+    "@id": "https://computadoraexpress.com/#localbusiness",
+    "url": "https://computadoraexpress.com",
+    "telephone": "+573132506003",
+    "priceRange": "$$",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Carrera 14 # 79 - 18",
+      "addressLocality": "Bogotá",
+      "addressRegion": "Cundinamarca",
+      "postalCode": "110221",
+      "addressCountry": "CO",
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 4.6617,
+      "longitude": -74.0628,
+    },
+    "hasMap": "https://share.google/1Dj3rZ0AKiBbTEU0W",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        "opens": "09:00",
+        "closes": "18:00",
+      },
+    ],
+    "sameAs": [
+      "https://share.google/1Dj3rZ0AKiBbTEU0W",
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json">
+        {JSON.stringify(localBusinessSchema)}
+      </script>
       <Navbar />
       <main>
         <Hero />
