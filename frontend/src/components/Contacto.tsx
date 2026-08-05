@@ -40,9 +40,31 @@ export default function Contacto() {
             transition={{ duration: 0.5 }}
             className="space-y-5 md:col-span-2"
           >
-            <InfoCard icon={MapPin} title="Ubicación" text="Bogotá, Colombia — dirección exacta al confirmar cita" />
+            <a
+              href="https://share.google/1Dj3rZ0AKiBbTEU0W"
+              target="_blank"
+              rel="noreferrer"
+              className="block transition-transform hover:scale-[1.01]"
+            >
+              <InfoCard icon={MapPin} title="Ubicación" text="Bogotá, Colombia — Ver en Google Maps →" />
+            </a>
             <InfoCard icon={Clock} title="Horario" text="Lunes a sábado, 9:00 a.m. – 6:00 p.m." />
             <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 313 250 6003" />
+
+            {/* Mapa de Google Maps */}
+            <div className="overflow-hidden rounded-2xl border border-mist bg-white p-1.5 shadow-sm h-60">
+              <iframe
+                src="https://maps.google.com/maps?q=La%20Computadora%20Express%20Bogota&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title="La Computadora Express Ubicación"
+                className="rounded-xl"
+              />
+            </div>
           </motion.div>
 
           {/* Form */}
