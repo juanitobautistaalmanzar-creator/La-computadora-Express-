@@ -399,7 +399,11 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-paper font-sans text-ink">
+    <div className="circuit-grid relative min-h-screen bg-paper font-sans text-ink overflow-hidden">
+      {/* Glow ambiental */}
+      <div className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[420px] rounded-full bg-spark/15 blur-[110px] z-0" />
+      <div className="pointer-events-none absolute bottom-[-10%] left-[-10%] h-[380px] w-[380px] rounded-full bg-signal/10 blur-[120px] z-0" />
+
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-mist bg-white/80 backdrop-blur-md px-6 py-4 md:px-10">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
@@ -434,7 +438,7 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-10 md:px-10">
+      <main className="relative z-10 mx-auto max-w-7xl px-6 py-10 md:px-10">
         {/* Stats */}
         <div className="mb-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div className="flex items-center gap-5 rounded-2xl border border-mist bg-white p-6">
