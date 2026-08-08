@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, Trash2, Plus, Minus, ShoppingCart, Send } from "lucide-react";
+import { X, Trash2, Plus, Minus, ShoppingCart, Send, MapPin } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
+import { useLocation } from "../context/LocationContext";
 import { useNavigate } from "react-router-dom";
 import { whatsappLink } from "../lib/whatsapp";
 
@@ -43,6 +44,7 @@ export default function CartSidebar() {
   } = useCart();
   
   const { usuario } = useAuth();
+  const { ciudad, departamento, esBogota, cargando: locationCargando } = useLocation();
   const navigate = useNavigate();
 
   // Bloquear el scroll del body cuando el carrito está abierto
@@ -73,6 +75,18 @@ export default function CartSidebar() {
       return;
     }
 
+    // Detalle de ubicación para el mensaje de WhatsApp
+    let ubicacionTexto = "";
+    if (ciudad && departamento) {
+      if (esBogota) {
+        ubicacionTexto = `📍 *Ubicación del cliente:* ${ciudad}, ${departamento} (Despacho local en Bogotá)\n`;
+      } else {
+        ubicacionTexto = `⚠️ *Ubicación detectada:* ${ciudad}, ${departamento} (Ubicación fuera de Bogotá - Coordinar entrega en Bogotá)\n`;
+      }
+    } else {
+      ubicacionTexto = `📍 *Ubicación de entrega:* Bogotá D.C. (Por confirmar)\n`;
+    }
+
     // Generar mensaje estructurado de WhatsApp
     let mensaje = `Hola, soy ${usuario.nombre}. Me interesa comprar los siguientes productos de mi carrito:\n\n`;
     
@@ -82,7 +96,8 @@ export default function CartSidebar() {
       mensaje += `  Subtotal: ${formatoPrecio(item.precio * item.cantidad)}\n\n`;
     });
 
-    mensaje += `*Total del Pedido:* ${formatoPrecio(totalPrecio)}\n\n`;
+    mensaje += `*Total del Pedido:* ${formatoPrecio(totalPrecio)}\n`;
+    mensaje += ubicacionTexto + `\n`;
     mensaje += `¿Están disponibles para coordinar el pago y la entrega?`;
 
     const link = whatsappLink(mensaje);
@@ -242,11 +257,40 @@ export default function CartSidebar() {
             {/* Footer */}
             {carrito.length > 0 && (
               <div className="border-t border-mist/80 bg-paper p-6 space-y-4">
+                {/* Ubicación por Geolocalización */}
+                {!locationCargando && ciudad && (
+                  <div className={`flex items-start gap-2 rounded-xl border p-3 text-xs leading-snug transition-colors ${
+                    esBogota 
+                      ? "border-emerald-100 bg-emerald-50 text-emerald-800" 
+                      : "border-amber-100 bg-amber-50 text-amber-800"
+                  }`}>
+                    <MapPin size={15} className={`mt-0.5 shrink-0 ${esBogota ? "text-emerald-600" : "text-amber-600"}`} />
+                    <div>
+                      <p className="font-semibold">
+                        📍 Ubicación: {ciudad}, {departamento || "Colombia"}
+                      </p>
+                      {esBogota ? (
+                        <p className="text-[10px] opacity-90 mt-0.5">
+                          ¡Envío a domicilio local gratis disponible!
+                        </p>
+                      ) : (
+                        <p className="text-[10px] opacity-90 mt-0.5 font-medium">
+                          ⚠️ Envíos solo disponibles en Bogotá D.C. Si deseas la entrega en Bogotá, continúa con tu compra.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Resumen */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs text-ink/60">
                     <span>Artículos</span>
                     <span className="font-mono">{totalItems}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-ink/60 border-t border-mist/40 pt-1.5">
+                    <span>Despacho</span>
+                    <span className="font-mono">{esBogota ? "Gratis (Bogotá)" : "Solo Bogotá"}</span>
                   </div>
                   <div className="flex items-center justify-between border-t border-mist/40 pt-2 font-display text-base font-bold text-ink">
                     <span>Total estimado</span>
