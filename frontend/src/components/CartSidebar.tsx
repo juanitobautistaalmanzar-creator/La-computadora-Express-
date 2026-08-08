@@ -1,9 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, Trash2, Plus, Minus, ShoppingCart, Send, MapPin } from "lucide-react";
+import { X, Trash2, Plus, Minus, ShoppingCart, Send, MapPin, Truck, Store } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { useLocation } from "../context/LocationContext";
 import { useNavigate } from "react-router-dom";
 import { whatsappLink } from "../lib/whatsapp";
 
@@ -44,8 +43,10 @@ export default function CartSidebar() {
   } = useCart();
   
   const { usuario } = useAuth();
-  const { ciudad, departamento, esBogota, cargando: locationCargando } = useLocation();
   const navigate = useNavigate();
+
+  const [metodoEntrega, setMetodoEntrega] = useState<"envio" | "local">("envio");
+  const [direccion, setDireccion] = useState<string>("");
 
   // Bloquear el scroll del body cuando el carrito está abierto
   useEffect(() => {
@@ -75,16 +76,16 @@ export default function CartSidebar() {
       return;
     }
 
+    if (metodoEntrega === "envio" && !direccion.trim()) {
+      return;
+    }
+
     // Detalle de ubicación para el mensaje de WhatsApp
     let ubicacionTexto = "";
-    if (ciudad && departamento) {
-      if (esBogota) {
-        ubicacionTexto = `📍 *Ubicación del cliente:* ${ciudad}, ${departamento} (Despacho local en Bogotá)\n`;
-      } else {
-        ubicacionTexto = `⚠️ *Ubicación detectada:* ${ciudad}, ${departamento} (Ubicación fuera de Bogotá - Coordinar entrega en Bogotá)\n`;
-      }
+    if (metodoEntrega === "envio") {
+      ubicacionTexto = `🏠 *Método de entrega:* Envío a Domicilio (Bogotá D.C.)\n📍 *Dirección de envío:* ${direccion.trim()}\n`;
     } else {
-      ubicacionTexto = `📍 *Ubicación de entrega:* Bogotá D.C. (Por confirmar)\n`;
+      ubicacionTexto = `🏢 *Método de entrega:* Recoger en Local (Carrera 14 # 79 - 18, Oficina 201, Bogotá D.C.)\n`;
     }
 
     // Generar mensaje estructurado de WhatsApp
@@ -257,27 +258,67 @@ export default function CartSidebar() {
             {/* Footer */}
             {carrito.length > 0 && (
               <div className="border-t border-mist/80 bg-paper p-6 space-y-4">
-                {/* Ubicación por Geolocalización */}
-                {!locationCargando && ciudad && (
-                  <div className={`flex items-start gap-2 rounded-xl border p-3 text-xs leading-snug transition-colors ${
-                    esBogota 
-                      ? "border-emerald-100 bg-emerald-50 text-emerald-800" 
-                      : "border-amber-100 bg-amber-50 text-amber-800"
-                  }`}>
-                    <MapPin size={15} className={`mt-0.5 shrink-0 ${esBogota ? "text-emerald-600" : "text-amber-600"}`} />
+                {/* Selector de Método de Entrega */}
+                <div className="space-y-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/40">Método de entrega</span>
+                  <div className="grid grid-cols-2 gap-2 rounded-xl bg-mist/35 p-1 border border-mist/40">
+                    <button
+                      type="button"
+                      onClick={() => setMetodoEntrega("envio")}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium transition-all cursor-pointer ${
+                        metodoEntrega === "envio"
+                          ? "bg-white text-ink shadow-sm font-semibold"
+                          : "text-ink/60 hover:text-ink"
+                      }`}
+                    >
+                      <Truck size={13} className={metodoEntrega === "envio" ? "text-circuit" : ""} />
+                      Envío Domicilio
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMetodoEntrega("local")}
+                      className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-medium transition-all cursor-pointer ${
+                        metodoEntrega === "local"
+                          ? "bg-white text-ink shadow-sm font-semibold"
+                          : "text-ink/60 hover:text-ink"
+                      }`}
+                    >
+                      <Store size={13} className={metodoEntrega === "local" ? "text-circuit" : ""} />
+                      Recoger en Local
+                    </button>
+                  </div>
+                </div>
+
+                {/* Contenido dinámico según el método de entrega */}
+                {metodoEntrega === "envio" ? (
+                  <div className="space-y-1.5">
+                    <label htmlFor="direccion-envio" className="text-[11px] font-semibold uppercase tracking-wider text-ink/40">
+                      Dirección de Entrega
+                    </label>
+                    <input
+                      id="direccion-envio"
+                      type="text"
+                      value={direccion}
+                      onChange={(e) => setDireccion(e.target.value)}
+                      placeholder="Ej: Calle 100 # 15-20, Apto 301"
+                      className="w-full rounded-xl border border-mist bg-white px-3 py-2 text-xs text-ink placeholder-ink/30 transition-all focus:border-circuit focus:outline-none focus:ring-1 focus:ring-circuit"
+                    />
+                    <p className="text-[10px] text-ink/50 leading-normal flex items-start gap-1">
+                      <span className="text-circuit">📍</span>
+                      <span>Nota: Envíos disponibles únicamente en Bogotá D.C.</span>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-emerald-100 bg-emerald-50/70 p-3 text-xs leading-snug text-emerald-900 transition-colors">
+                    <MapPin size={15} className="mt-0.5 shrink-0 text-emerald-600" />
                     <div>
-                      <p className="font-semibold">
-                        📍 Ubicación: {ciudad}, {departamento || "Colombia"}
+                      <p className="font-semibold">🏢 Recogida en Local Comercial</p>
+                      <p className="text-[10px] opacity-90 mt-0.5 font-medium">
+                        Dirección: Carrera 14 # 79 - 18, Oficina 201, Bogotá D.C.
                       </p>
-                      {esBogota ? (
-                        <p className="text-[10px] opacity-90 mt-0.5">
-                          ¡Envío a domicilio local gratis disponible!
-                        </p>
-                      ) : (
-                        <p className="text-[10px] opacity-90 mt-0.5 font-medium">
-                          ⚠️ Envíos solo disponibles en Bogotá D.C. Si deseas la entrega en Bogotá, continúa con tu compra.
-                        </p>
-                      )}
+                      <p className="text-[9px] opacity-80 mt-1">
+                        Horario: Lunes a sábado de 9:00 a.m. a 6:00 p.m.
+                      </p>
                     </div>
                   </div>
                 )}
@@ -290,7 +331,7 @@ export default function CartSidebar() {
                   </div>
                   <div className="flex items-center justify-between text-xs text-ink/60 border-t border-mist/40 pt-1.5">
                     <span>Despacho</span>
-                    <span className="font-mono">{esBogota ? "Gratis (Bogotá)" : "Solo Bogotá"}</span>
+                    <span className="font-mono">{metodoEntrega === "envio" ? "Gratis (Bogotá)" : "Retiro en local"}</span>
                   </div>
                   <div className="flex items-center justify-between border-t border-mist/40 pt-2 font-display text-base font-bold text-ink">
                     <span>Total estimado</span>
@@ -300,20 +341,34 @@ export default function CartSidebar() {
 
                 {/* Botones de acción */}
                 <div className="flex flex-col gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleCompra}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-circuit hover:bg-signal py-3 text-sm font-semibold text-paper shadow-sm transition-colors cursor-pointer"
-                  >
-                    {usuario ? (
-                      <>
-                        <Send size={14} className="rotate-45" />
-                        Confirmar Compra por WhatsApp
-                      </>
-                    ) : (
-                      "Iniciar sesión para comprar"
-                    )}
-                  </button>
+                  {(() => {
+                    const isBotonDeshabilitado = metodoEntrega === "envio" && !direccion.trim();
+                    return (
+                      <button
+                        type="button"
+                        onClick={handleCompra}
+                        disabled={usuario ? isBotonDeshabilitado : false}
+                        className={`flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-paper shadow-sm transition-colors cursor-pointer ${
+                          usuario && isBotonDeshabilitado
+                            ? "bg-ink/30 border border-mist text-ink/40 cursor-not-allowed hover:bg-ink/30"
+                            : "bg-circuit hover:bg-signal"
+                        }`}
+                      >
+                        {usuario ? (
+                          isBotonDeshabilitado ? (
+                            "Ingresa una dirección para comprar"
+                          ) : (
+                            <>
+                              <Send size={14} className="rotate-45" />
+                              Confirmar Compra por WhatsApp
+                            </>
+                          )
+                        ) : (
+                          "Iniciar sesión para comprar"
+                        )}
+                      </button>
+                    );
+                  })()}
                   <button
                     type="button"
                     onClick={vaciarCarrito}
