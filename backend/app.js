@@ -9,6 +9,7 @@ const productosRoutes = require("./src/routes/productos.routes");
 const serviciosRoutes = require("./src/routes/servicios.routes");
 const contactoRoutes = require("./src/routes/contacto.routes");
 const authRoutes = require("./src/routes/auth.routes");
+const historialRoutes = require("./src/routes/historial.routes");
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/productos", productosRoutes);
 app.use("/api/servicios", serviciosRoutes);
 app.use("/api/contacto", contactoRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/historial", historialRoutes);
 
 // Manejo de rutas no encontradas
 app.use((req, res) => {

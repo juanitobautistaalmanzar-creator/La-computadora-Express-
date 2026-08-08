@@ -30,6 +30,8 @@ const CATEGORY_MAP_TO_UI: Record<string, string> = {
   otros: "Otros",
 };
 
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+
 export default function CartSidebar() {
   const {
     carrito,
@@ -42,7 +44,7 @@ export default function CartSidebar() {
     totalPrecio,
   } = useCart();
   
-  const { usuario } = useAuth();
+  const { usuario, token } = useAuth();
   const navigate = useNavigate();
 
   const [metodoEntrega, setMetodoEntrega] = useState<"envio" | "local">("envio");
@@ -79,6 +81,40 @@ export default function CartSidebar() {
     if (metodoEntrega === "envio" && !direccion.trim()) {
       return;
     }
+
+    // Registrar la compra en la base de datos (segundo plano para evitar bloquear window.open)
+    const registrarCompra = async () => {
+      try {
+        const payload = {
+          items: carrito.map((item) => ({
+            productoId: item._id,
+            nombre: item.nombre,
+            cantidad: item.cantidad,
+            precio: item.precio,
+          })),
+          total: totalPrecio,
+          metodoEntrega,
+          direccion: metodoEntrega === "envio" ? direccion.trim() : "",
+        };
+
+        const res = await fetch(`${API_URL}/api/historial/compras`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) {
+          console.warn("Error al registrar compra en el servidor");
+        }
+      } catch (err) {
+        console.error("Error de red al guardar compra:", err);
+      }
+    };
+
+    registrarCompra();
 
     // Detalle de ubicación para el mensaje de WhatsApp
     let ubicacionTexto = "";

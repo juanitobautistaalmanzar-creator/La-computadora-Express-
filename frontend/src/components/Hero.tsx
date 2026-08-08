@@ -100,6 +100,8 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
+
 const REPARACIONES_DEMO = [
   {
     id: "ORD-1042",
@@ -166,31 +168,64 @@ function TicketDiagnostico() {
     return () => clearInterval(intervalo);
   }, [estaConsultando, ordenConsultada]);
 
-  const handleSearch = (e: FormEvent) => {
+  const handleSearch = async (e: FormEvent) => {
     e.preventDefault();
     if (!busqueda.trim()) return;
 
     setEstaConsultando(true);
     setOrdenConsultada(null);
 
-    // Simular consulta de red por 1.2 segundos
-    setTimeout(() => {
-      setEstaConsultando(false);
-      
-      const numeroLimpio = busqueda.replace(/\D/g, ""); // Solo dígitos
-      const esPar = parseInt(numeroLimpio || "0") % 2 === 0;
+    const numeroLimpio = busqueda.replace(/\D/g, ""); // Solo dígitos
 
+    try {
+      const res = await fetch(`${API_URL}/api/historial/public/lookup/${numeroLimpio}`);
+      const data = await res.json();
+
+      if (res.ok && data.exito && data.orden) {
+        const { orden } = data;
+        let color = "bg-spark/15 text-circuit border-spark/20";
+        if (orden.estado === "listo para entrega") {
+          color = "bg-emerald-50 text-emerald-800 border-emerald-100";
+        } else if (orden.estado === "en reparacion") {
+          color = "bg-signal/10 text-signal border-signal/20";
+        }
+
+        setOrdenConsultada({
+          id: `ORD-${orden.numeroOrden}`,
+          equipo: orden.equipo,
+          categoria: orden.categoria,
+          estado: orden.estado,
+          colorEstado: color,
+          tiempo: orden.tiempoEstimado,
+        });
+      } else {
+        // Orden no encontrada
+        setOrdenConsultada({
+          id: `ORD-${numeroLimpio}`,
+          equipo: "Orden no encontrada",
+          categoria: "portatil",
+          estado: "inexistente",
+          colorEstado: "bg-red-50 text-red-800 border-red-100",
+          tiempo: "N/A",
+        });
+      }
+    } catch (err) {
+      console.error("Error al consultar orden en backend:", err);
+      // Fallback local en caso de error de red
+      const esPar = parseInt(numeroLimpio || "0") % 2 === 0;
       setOrdenConsultada({
         id: `ORD-${numeroLimpio || "1044"}`,
         equipo: "Dispositivo de Cliente",
         categoria: "portatil",
-        estado: esPar ? "listo para entrega" : "en reparación técnica",
+        estado: esPar ? "listo para entrega" : "en reparacion",
         colorEstado: esPar 
           ? "bg-emerald-50 text-emerald-800 border-emerald-100" 
           : "bg-spark/15 text-circuit border-spark/20",
         tiempo: esPar ? "Listo" : "1 día restante",
       });
-    }, 1200);
+    } finally {
+      setEstaConsultando(false);
+    }
   };
 
   const handleRestablecer = () => {

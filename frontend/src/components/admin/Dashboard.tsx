@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import ClientDashboard from "./ClientDashboard";
 import {
   Plus,
   Edit2,
@@ -73,10 +74,19 @@ export default function Dashboard() {
   const { usuario, token, cargando: authCargando, cerrarSesion } = useAuth();
   const navigate = useNavigate();
 
+  const formatoPrecio = (valor: number) => {
+    return new Intl.NumberFormat("es-CO", {
+      style: "currency",
+      currency: "COP",
+      minimumFractionDigits: 0,
+    }).format(valor);
+  };
+
   // Estados de carga e interfaz
-  const [seccion, setSeccion] = useState<"productos" | "servicios">("productos");
+  const [seccion, setSeccion] = useState<"productos" | "servicios" | "ordenes">("productos");
   const [productos, setProductos] = useState<Producto[]>([]);
   const [servicios, setServicios] = useState<Servicio[]>([]);
+  const [ordenes, setOrdenes] = useState<any[]>([]);
   const [cargando, setCargando] = useState(true);
 
   // Estados del Modal
@@ -106,6 +116,18 @@ export default function Dashboard() {
     activo: true,
   });
 
+  // Estado del formulario de Orden de Servicio Técnico
+  const [formOrd, setFormOrd] = useState({
+    usuarioEmail: "",
+    numeroOrden: "",
+    equipo: "",
+    categoria: "portatil",
+    descripcion: "",
+    estado: "en diagnostico",
+    precioAproximado: 0,
+    tiempoEstimado: "1-2 días",
+  });
+
   const [guardando, setGuardando] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [subiendoImagen, setSubiendoImagen] = useState(false);
@@ -113,7 +135,7 @@ export default function Dashboard() {
   // Verificar autenticación
   useEffect(() => {
     if (!authCargando) {
-      if (!usuario || usuario.rol !== "admin") {
+      if (!usuario) {
         navigate("/login?redirect=/admin/dashboard");
       }
     }
@@ -124,16 +146,19 @@ export default function Dashboard() {
     setCargando(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [resProd, resServ] = await Promise.all([
+      const [resProd, resServ, resOrd] = await Promise.all([
         fetch(`${API_URL}/api/productos`, { headers }),
         fetch(`${API_URL}/api/servicios`, { headers }),
+        fetch(`${API_URL}/api/historial/servicios/admin`, { headers }),
       ]);
 
       const dataProd = await resProd.json();
       const dataServ = await resServ.json();
+      const dataOrd = await resOrd.json();
 
       if (dataProd.exito) setProductos(dataProd.productos);
       if (dataServ.exito) setServicios(dataServ.servicios);
+      if (dataOrd.exito) setOrdenes(dataOrd.servicios);
     } catch (err) {
       console.error("Error al cargar datos del panel:", err);
     } finally {
@@ -142,7 +167,7 @@ export default function Dashboard() {
   };
 
   useEffect(() => {
-    if (usuario && usuario.rol === "admin") {
+    if (usuario) {
       cargarDatos();
     }
   }, [usuario]);
@@ -176,6 +201,16 @@ export default function Dashboard() {
       tiempoEstimado: "1-2 días",
       activo: true,
     });
+    setFormOrd({
+      usuarioEmail: "",
+      numeroOrden: "",
+      equipo: "",
+      categoria: "portatil",
+      descripcion: "",
+      estado: "en diagnostico",
+      precioAproximado: 0,
+      tiempoEstimado: "1-2 días",
+    });
     setModalAbierto(true);
   };
 
@@ -194,7 +229,7 @@ export default function Dashboard() {
         destacado: item.destacado,
         disponible: item.disponible,
       });
-    } else {
+    } else if (seccion === "servicios") {
       setFormServ({
         nombre: item.nombre,
         descripcion: item.descripcion,
@@ -203,6 +238,17 @@ export default function Dashboard() {
         icono: item.icono,
         tiempoEstimado: item.tiempoEstimado,
         activo: item.activo,
+      });
+    } else {
+      setFormOrd({
+        usuarioEmail: item.usuarioEmail,
+        numeroOrden: item.numeroOrden,
+        equipo: item.equipo,
+        categoria: item.categoria || "portatil",
+        descripcion: item.descripcion,
+        estado: item.estado,
+        precioAproximado: item.precioAproximado,
+        tiempoEstimado: item.tiempoEstimado,
       });
     }
     setModalAbierto(true);
@@ -250,13 +296,21 @@ export default function Dashboard() {
     setGuardando(true);
     setFormError(null);
 
-    const esProducto = seccion === "productos";
-    const url = esProducto
-      ? `${API_URL}/api/productos${editandoId ? `/${editandoId}` : ""}`
-      : `${API_URL}/api/servicios${editandoId ? `/${editandoId}` : ""}`;
+    let url = "";
+    let payload = {};
+
+    if (seccion === "productos") {
+      url = `${API_URL}/api/productos${editandoId ? `/${editandoId}` : ""}`;
+      payload = formProd;
+    } else if (seccion === "servicios") {
+      url = `${API_URL}/api/servicios${editandoId ? `/${editandoId}` : ""}`;
+      payload = formServ;
+    } else {
+      url = `${API_URL}/api/historial/servicios/admin${editandoId ? `/${editandoId}` : ""}`;
+      payload = formOrd;
+    }
 
     const method = editandoId ? "PUT" : "POST";
-    const payload = esProducto ? formProd : formServ;
 
     try {
       const res = await fetch(url, {
@@ -287,13 +341,23 @@ export default function Dashboard() {
 
   // Eliminar un elemento
   const handleEliminar = async (id: string) => {
-    if (!confirm(`¿Estás seguro de que deseas eliminar este ${seccion === "productos" ? "producto" : "servicio"}?`)) {
+    let tipoTexto = "";
+    if (seccion === "productos") tipoTexto = "producto";
+    else if (seccion === "servicios") tipoTexto = "servicio";
+    else tipoTexto = "ticket de servicio";
+
+    if (!confirm(`¿Estás seguro de que deseas eliminar este ${tipoTexto}?`)) {
       return;
     }
 
-    const url = seccion === "productos"
-      ? `${API_URL}/api/productos/${id}`
-      : `${API_URL}/api/servicios/${id}`;
+    let url = "";
+    if (seccion === "productos") {
+      url = `${API_URL}/api/productos/${id}`;
+    } else if (seccion === "servicios") {
+      url = `${API_URL}/api/servicios/${id}`;
+    } else {
+      url = `${API_URL}/api/historial/servicios/admin/${id}`;
+    }
 
     try {
       const res = await fetch(url, {
@@ -313,11 +377,24 @@ export default function Dashboard() {
     }
   };
 
-  if (authCargando || !usuario || usuario.rol !== "admin") {
+  if (authCargando || !usuario) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper">
         <p className="text-ink/60 animate-pulse font-sans">Verificando credenciales...</p>
       </div>
+    );
+  }
+
+  // Si es un cliente regular, mostrar su panel personalizado de historial
+  if (usuario.rol === "cliente") {
+    return (
+      <ClientDashboard
+        usuario={usuario}
+        token={token}
+        handleLogout={handleLogout}
+        API_URL={API_URL}
+        formatoPrecio={formatoPrecio}
+      />
     );
   }
 
@@ -359,7 +436,7 @@ export default function Dashboard() {
       {/* Main Content */}
       <main className="mx-auto max-w-7xl px-6 py-10 md:px-10">
         {/* Stats */}
-        <div className="mb-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="mb-10 grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div className="flex items-center gap-5 rounded-2xl border border-mist bg-white p-6">
             <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-signal/15 text-circuit">
               <ShoppingBag size={22} />
@@ -379,6 +456,17 @@ export default function Dashboard() {
               <p className="text-2xl font-bold font-display">{servicios.length}</p>
               <p className="text-xs text-ink/50 uppercase tracking-wider font-mono">
                 Servicios disponibles
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-5 rounded-2xl border border-mist bg-white p-6">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-circuit/10 text-circuit">
+              <ToolIcon size={22} className="rotate-45" />
+            </span>
+            <div>
+              <p className="text-2xl font-bold font-display">{ordenes.length}</p>
+              <p className="text-xs text-ink/50 uppercase tracking-wider font-mono">
+                Órdenes de Servicio
               </p>
             </div>
           </div>
@@ -407,14 +495,24 @@ export default function Dashboard() {
             >
               Servicios
             </button>
+            <button
+              onClick={() => setSeccion("ordenes")}
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
+                seccion === "ordenes"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-ink/60 hover:text-ink"
+              }`}
+            >
+              Órdenes de Servicio
+            </button>
           </div>
 
           <button
             onClick={abrirCrear}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-xs font-medium text-paper transition-opacity hover:opacity-90"
+            className="flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-xs font-medium text-paper transition-opacity hover:opacity-90 animate-fade-in"
           >
             <Plus size={16} />
-            Agregar {seccion === "productos" ? "Producto" : "Servicio"}
+            Agregar {seccion === "productos" ? "Producto" : seccion === "servicios" ? "Servicio" : "Orden"}
           </button>
         </div>
 
@@ -429,11 +527,31 @@ export default function Dashboard() {
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-mist bg-mist/20 text-xs font-semibold uppercase tracking-wider font-mono text-ink/65">
-                    <th className="p-4">Nombre</th>
-                    <th className="p-4">Categoría</th>
-                    <th className="p-4">Precio</th>
-                    <th className="p-4">{seccion === "productos" ? "Stock" : "Tiempo"}</th>
-                    <th className="p-4">Estado</th>
+                    {seccion === "productos" ? (
+                      <>
+                        <th className="p-4">Nombre</th>
+                        <th className="p-4">Categoría</th>
+                        <th className="p-4">Precio</th>
+                        <th className="p-4">Stock</th>
+                        <th className="p-4">Estado</th>
+                      </>
+                    ) : seccion === "servicios" ? (
+                      <>
+                        <th className="p-4">Nombre</th>
+                        <th className="p-4">Categoría</th>
+                        <th className="p-4">Precio Aprox.</th>
+                        <th className="p-4">Tiempo</th>
+                        <th className="p-4">Estado</th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="p-4">N.º Orden</th>
+                        <th className="p-4">Cliente (Email)</th>
+                        <th className="p-4">Equipo</th>
+                        <th className="p-4">Estado</th>
+                        <th className="p-4">Costo / Plazo</th>
+                      </>
+                    )}
                     <th className="p-4 text-right">Acciones</th>
                   </tr>
                 </thead>
@@ -491,13 +609,13 @@ export default function Dashboard() {
                             <div className="flex justify-end gap-1.5">
                               <button
                                 onClick={() => abrirEditar(p)}
-                                className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink"
+                                className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink cursor-pointer"
                               >
                                 <Edit2 size={15} />
                               </button>
                               <button
                                 onClick={() => handleEliminar(p._id)}
-                                className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
+                                className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 cursor-pointer"
                               >
                                 <Trash2 size={15} />
                               </button>
@@ -506,59 +624,123 @@ export default function Dashboard() {
                         </tr>
                       ))
                     )
-                  ) : servicios.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="p-8 text-center text-ink/40">
-                        No hay servicios registrados
-                      </td>
-                    </tr>
-                  ) : (
-                    servicios.map((s) => (
-                      <tr key={s._id} className="hover:bg-paper/40">
-                        <td className="p-4">
-                          <div className="font-semibold text-ink">{s.nombre}</div>
-                          <div className="text-xs text-ink/45 line-clamp-1 max-w-xs">
-                            {s.descripcion}
-                          </div>
-                        </td>
-                        <td className="p-4 capitalize font-mono text-xs text-signal">
-                          {s.categoria}
-                        </td>
-                        <td className="p-4 font-mono font-medium text-ink">
-                          {s.precioAproximado > 0
-                            ? `$${s.precioAproximado.toLocaleString("es-CO")}`
-                            : "Diagnóstico"}
-                        </td>
-                        <td className="p-4 text-xs font-mono">{s.tiempoEstimado}</td>
-                        <td className="p-4">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              s.activo
-                                ? "bg-green-50 text-green-700"
-                                : "bg-red-50 text-red-700"
-                            }`}
-                          >
-                            {s.activo ? "Activo" : "Inactivo"}
-                          </span>
-                        </td>
-                        <td className="p-4 text-right">
-                          <div className="flex justify-end gap-1.5">
-                            <button
-                              onClick={() => abrirEditar(s)}
-                              className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink"
-                            >
-                              <Edit2 size={15} />
-                            </button>
-                            <button
-                              onClick={() => handleEliminar(s._id)}
-                              className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
+                  ) : seccion === "servicios" ? (
+                    servicios.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-ink/40">
+                          No hay servicios registrados
                         </td>
                       </tr>
-                    ))
+                    ) : (
+                      servicios.map((s) => (
+                        <tr key={s._id} className="hover:bg-paper/40">
+                          <td className="p-4">
+                            <div className="font-semibold text-ink">{s.nombre}</div>
+                            <div className="text-xs text-ink/45 line-clamp-1 max-w-xs">
+                              {s.descripcion}
+                            </div>
+                          </td>
+                          <td className="p-4 capitalize font-mono text-xs text-signal">
+                            {s.categoria}
+                          </td>
+                          <td className="p-4 font-mono font-medium text-ink">
+                            {s.precioAproximado > 0
+                              ? `$${s.precioAproximado.toLocaleString("es-CO")}`
+                              : "Diagnóstico"}
+                          </td>
+                          <td className="p-4 text-xs font-mono">{s.tiempoEstimado}</td>
+                          <td className="p-4">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                s.activo
+                                  ? "bg-green-50 text-green-700"
+                                  : "bg-red-50 text-red-700"
+                              }`}
+                            >
+                              {s.activo ? "Activo" : "Inactivo"}
+                            </span>
+                          </td>
+                          <td className="p-4 text-right">
+                            <div className="flex justify-end gap-1.5">
+                              <button
+                                onClick={() => abrirEditar(s)}
+                                className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink cursor-pointer"
+                              >
+                                <Edit2 size={15} />
+                              </button>
+                              <button
+                                onClick={() => handleEliminar(s._id)}
+                                className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )
+                  ) : (
+                    ordenes.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-ink/40">
+                          No hay órdenes de servicio técnico registradas
+                        </td>
+                      </tr>
+                    ) : (
+                      ordenes.map((o) => (
+                        <tr key={o._id} className="hover:bg-paper/40">
+                          <td className="p-4 font-mono font-bold text-ink">
+                            ORD-{o.numeroOrden}
+                          </td>
+                          <td className="p-4 text-xs font-mono text-ink/80">
+                            {o.usuarioEmail}
+                          </td>
+                          <td className="p-4 font-medium text-ink">
+                            {o.equipo}
+                          </td>
+                          <td className="p-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider font-mono ${
+                                o.estado === "listo para entrega"
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-100"
+                                  : o.estado === "en reparacion"
+                                  ? "bg-signal/10 text-signal border-signal/20"
+                                  : "bg-spark/15 text-circuit border-spark/20"
+                              }`}
+                            >
+                              <span className={`h-1.5 w-1.5 rounded-full ${
+                                o.estado === "listo para entrega"
+                                  ? "bg-emerald-500 animate-pulse"
+                                  : "bg-signal"
+                              }`} />
+                              {o.estado}
+                            </span>
+                          </td>
+                          <td className="p-4 font-mono text-xs">
+                            <div className="font-semibold text-ink">
+                              {o.precioAproximado > 0 ? `$${o.precioAproximado.toLocaleString("es-CO")}` : "Por Diagnóstico"}
+                            </div>
+                            <div className="text-[10px] text-ink/50">{o.tiempoEstimado}</div>
+                          </td>
+                          <td className="p-4 text-right">
+                            <div className="flex justify-end gap-1.5">
+                              <button
+                                onClick={() => abrirEditar(o)}
+                                className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink cursor-pointer"
+                              >
+                                <Edit2 size={15} />
+                              </button>
+                              <button
+                                onClick={() => handleEliminar(o._id)}
+                                className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )
                   )}
                 </tbody>
               </table>
@@ -580,7 +762,11 @@ export default function Dashboard() {
               <div className="border-b border-mist bg-paper/50 px-6 py-4">
                 <h2 className="font-display text-base font-bold text-ink">
                   {editandoId ? "Editar" : "Agregar"}{" "}
-                  {seccion === "productos" ? "Producto" : "Servicio"}
+                  {seccion === "productos"
+                    ? "Producto"
+                    : seccion === "servicios"
+                    ? "Servicio"
+                    : "Orden de Servicio"}
                 </h2>
               </div>
 
@@ -635,7 +821,7 @@ export default function Dashboard() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-ink/60">Stock</label>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Stock (Uds)</label>
                         <input
                           type="number"
                           required
@@ -647,48 +833,26 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    {/* Subida de Imagen a Cloudinary */}
                     <div>
-                      <label className="mb-1.5 block text-xs font-medium text-ink/60">
-                        Imagen del Producto
-                      </label>
-                      {formProd.imagen ? (
-                        <div className="relative flex items-center gap-4 rounded-xl border border-mist bg-paper p-3">
-                          <img
-                            src={formProd.imagen}
-                            alt="Vista previa"
-                            className="h-16 w-16 rounded-lg object-cover border border-mist/80 bg-white"
-                          />
-                          <div className="flex flex-col">
-                            <span className="text-xs font-semibold text-ink">Imagen subida con éxito</span>
-                            <button
-                              type="button"
-                              onClick={() => setFormProd((prev) => ({ ...prev, imagen: "" }))}
-                              className="mt-1 text-left text-xs font-medium text-red-600 hover:underline"
-                            >
-                              Eliminar imagen
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="relative flex flex-col items-center justify-center rounded-xl border border-dashed border-mist bg-paper/50 py-6 px-4 text-center transition-colors hover:bg-paper cursor-pointer">
+                      <label className="mb-1 block text-xs font-medium text-ink/60">Imagen (URL o subir archivo)</label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          placeholder="https://ejemplo.com/imagen.jpg"
+                          value={formProd.imagen}
+                          onChange={(e) => setFormProd({ ...formProd, imagen: e.target.value })}
+                          className="flex-1 rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                        />
+                        <label className="relative flex items-center justify-center rounded-xl border border-mist bg-paper px-4 text-xs font-semibold text-ink cursor-pointer hover:bg-mist/30 transition-colors">
+                          {subiendoImagen ? "Subiendo..." : "Subir archivo"}
                           <input
                             type="file"
                             accept="image/*"
                             onChange={handleUploadImagen}
-                            disabled={subiendoImagen}
-                            className="absolute inset-0 cursor-pointer opacity-0"
+                            className="hidden"
                           />
-                          {subiendoImagen ? (
-                            <p className="text-xs text-ink/60 animate-pulse">Subiendo imagen a la nube...</p>
-                          ) : (
-                            <>
-                              <span className="text-xs font-semibold text-signal">Selecciona una imagen</span>
-                              <span className="mt-0.5 text-[10px] text-ink/40">PNG, JPG, JPEG hasta 5MB</span>
-                            </>
-                          )}
-                        </div>
-                      )}
+                        </label>
+                      </div>
                     </div>
 
                     <div>
@@ -723,7 +887,7 @@ export default function Dashboard() {
                       </label>
                     </div>
                   </div>
-                ) : (
+                ) : seccion === "servicios" ? (
                   // Campos Servicio
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -774,9 +938,9 @@ export default function Dashboard() {
                           onChange={(e) => setFormServ({ ...formServ, icono: e.target.value })}
                           className="w-full rounded-xl border border-mist bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
                         >
-                          {ICONS_OPTIONS.map((i) => (
-                            <option key={i.value} value={i.value}>
-                              {i.label}
+                          {ICONS_OPTIONS.map((o) => (
+                            <option key={o.value} value={o.value}>
+                              {o.label}
                             </option>
                           ))}
                         </select>
@@ -818,6 +982,116 @@ export default function Dashboard() {
                         />
                         Servicio Activo (se muestra al público)
                       </label>
+                    </div>
+                  </div>
+                ) : (
+                  // Campos Orden de Servicio Técnico
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">
+                          Email del Cliente (Usuario Registrado)
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          placeholder="cliente@correo.com"
+                          value={formOrd.usuarioEmail}
+                          onChange={(e) => setFormOrd({ ...formOrd, usuarioEmail: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">
+                          Número de Orden (4 dígitos, ej: 1042)
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          maxLength={6}
+                          placeholder="1042"
+                          disabled={!!editandoId}
+                          value={formOrd.numeroOrden}
+                          onChange={(e) => setFormOrd({ ...formOrd, numeroOrden: e.target.value.replace(/\D/g, "") })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal disabled:opacity-60 font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Equipo / Modelo</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder='Asus Rog 15"'
+                          value={formOrd.equipo}
+                          onChange={(e) => setFormOrd({ ...formOrd, equipo: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Categoría</label>
+                        <select
+                          value={formOrd.categoria}
+                          onChange={(e) => setFormOrd({ ...formOrd, categoria: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-signal capitalize"
+                        >
+                          <option value="portatil">Portátiles</option>
+                          <option value="celular">Celulares</option>
+                          <option value="tv">Televisores</option>
+                          <option value="impresora">Impresoras</option>
+                          <option value="otros">Otros</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Costo Estimado (COP)</label>
+                        <input
+                          type="number"
+                          required
+                          value={formOrd.precioAproximado}
+                          onChange={(e) => setFormOrd({ ...formOrd, precioAproximado: parseInt(e.target.value) || 0 })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Plazo Estimado</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="1-2 días"
+                          value={formOrd.tiempoEstimado}
+                          onChange={(e) => setFormOrd({ ...formOrd, tiempoEstimado: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Estado</label>
+                        <select
+                          value={formOrd.estado}
+                          onChange={(e) => setFormOrd({ ...formOrd, estado: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-signal capitalize"
+                        >
+                          <option value="en diagnostico">En diagnóstico</option>
+                          <option value="en reparacion">En reparación</option>
+                          <option value="listo para entrega">Listo para entrega</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-ink/60">Falla o Trabajo a Realizar</label>
+                      <textarea
+                        required
+                        rows={3}
+                        placeholder="Cambio de pantalla LCD y mantenimiento interno..."
+                        value={formOrd.descripcion}
+                        onChange={(e) => setFormOrd({ ...formOrd, descripcion: e.target.value })}
+                        className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                      />
                     </div>
                   </div>
                 )}

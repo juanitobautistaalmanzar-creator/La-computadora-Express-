@@ -81,14 +81,12 @@ export default function Navbar() {
               <span className="text-xs text-ink/60 font-medium">
                 Hola, <span className="font-semibold text-ink">{usuario.nombre}</span>
               </span>
-              {usuario.rol === "admin" && (
-                <Link
-                  to="/admin/dashboard"
-                  className="rounded-full border border-mist bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-mist"
-                >
-                  Panel
-                </Link>
-              )}
+              <Link
+                to="/admin/dashboard"
+                className="rounded-full border border-mist bg-white px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-mist"
+              >
+                {usuario.rol === "admin" ? "Panel" : "Mi Historial"}
+              </Link>
               <button
                 onClick={cerrarSesion}
                 className="rounded-full bg-mist/50 px-3 py-1.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
@@ -182,15 +180,13 @@ export default function Navbar() {
                     <div className="px-2 py-1 text-sm text-ink/60">
                       Usuario: <span className="font-bold text-ink">{usuario.nombre}</span> ({usuario.rol === "admin" ? "Admin" : "Cliente"})
                     </div>
-                    {usuario.rol === "admin" && (
-                      <Link
-                        to="/admin/dashboard"
-                        onClick={() => setOpen(false)}
-                        className="rounded-lg px-2 py-3 text-base text-signal font-semibold hover:bg-mist/60"
-                      >
-                        Ir al Panel de Administración
-                      </Link>
-                    )}
+                    <Link
+                      to="/admin/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg px-2 py-3 text-base text-signal font-semibold hover:bg-mist/60"
+                    >
+                      {usuario.rol === "admin" ? "Ir al Panel de Administración" : "Mi Historial y Cuenta"}
+                    </Link>
                     <button
                       onClick={() => {
                         cerrarSesion();
