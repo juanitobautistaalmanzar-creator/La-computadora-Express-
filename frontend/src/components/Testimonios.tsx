@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { SectionHeading } from "./Servicios";
+import { Star, ExternalLink } from "lucide-react";
 
 const TESTIMONIOS = [
   {
@@ -47,6 +48,25 @@ export default function Testimonios() {
           </motion.blockquote>
         ))}
       </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4, delay: 0.25 }}
+        className="mt-12 flex justify-center"
+      >
+        <a
+          href="https://share.google/1Dj3rZ0AKiBbTEU0W"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2 rounded-full border border-mist/80 bg-white hover:bg-mist/10 hover:border-ink/20 px-6 py-3 text-sm font-semibold text-ink transition-all shadow-sm cursor-pointer"
+        >
+          <Star size={15} className="text-amber-500 fill-amber-500 animate-pulse" />
+          Ver más opiniones en Google Maps
+          <ExternalLink size={13} className="text-ink/40" />
+        </a>
+      </motion.div>
     </section>
   );
 }
