@@ -341,7 +341,7 @@ function TicketDiagnostico() {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, delay: 0.6 }}
-        className="absolute -bottom-5 -left-6 rounded-xl border border-mist bg-white px-4 py-2.5 shadow-lg"
+        className="absolute -bottom-8 -left-6 rounded-xl border border-mist bg-white px-4 py-2.5 shadow-lg"
       >
         <p className="font-mono text-[10px] uppercase tracking-wide text-ink/40">garantía</p>
         <p className="text-sm font-medium text-ink">3 meses incluidos</p>
