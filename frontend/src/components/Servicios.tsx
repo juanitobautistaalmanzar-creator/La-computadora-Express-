@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Wrench, Smartphone, Monitor, Laptop, Tv, Printer } from "lucide-react";
+import { Wrench, Smartphone, Monitor, Laptop, Tv, Printer, Sparkles, RotateCcw } from "lucide-react";
 import { whatsappLink } from "../lib/whatsapp";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
@@ -108,53 +108,16 @@ export default function Servicios() {
           <p className="text-ink/60">No hay servicios disponibles en este momento.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {servicios.map((s, i) => {
-            const Icon = ICONS[s.icono] ?? Wrench;
-            return (
-              <motion.div
-                key={s._id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-mist bg-white p-7 transition-shadow hover:shadow-[0_20px_45px_-25px_rgba(31,78,121,0.35)]"
-              >
-                <div>
-                  <div className="mb-6 flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-circuit transition-colors group-hover:bg-circuit group-hover:text-paper">
-                    <Icon size={20} strokeWidth={2} />
-                  </div>
-
-                  <p className="mb-1 font-mono text-[11px] uppercase tracking-wide text-signal">
-                    {CATEGORY_MAP_TO_UI[s.categoria] ?? s.categoria}
-                  </p>
-                  <h3 className="mb-2 line-clamp-1 font-display text-lg font-semibold text-ink">
-                    {s.nombre}
-                  </h3>
-                  <p className="mb-6 line-clamp-3 text-sm leading-relaxed text-ink/55 min-h-[3.75rem]">
-                    {s.descripcion}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-mist pt-4 mt-auto">
-                  <div>
-                    <p className="font-mono text-base text-ink">
-                      {s.precioAproximado > 0 ? formatoPrecio(s.precioAproximado) : "Según diagnóstico"}
-                    </p>
-                    <p className="font-mono text-[10px] uppercase text-ink/35">
-                      {s.precioAproximado > 0 ? `desde · ${s.tiempoEstimado}` : `tiempo · ${s.tiempoEstimado}`}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => handleCotizar(s.nombre)}
-                    className="cursor-pointer text-sm font-medium text-signal transition-colors hover:text-circuit"
-                  >
-                    Cotizar →
-                  </button>
-                </div>
-              </motion.div>
-            );
-          })}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {servicios.map((s, i) => (
+            <TarjetaServicio
+              key={s._id}
+              s={s}
+              i={i}
+              handleCotizar={handleCotizar}
+              formatoPrecio={formatoPrecio}
+            />
+          ))}
         </div>
       )}
     </section>
@@ -183,6 +146,150 @@ export function SectionHeading({
         {title}
       </h2>
       {description && <p className="mt-3 text-ink/55">{description}</p>}
+    </motion.div>
+  );
+}
+
+function TarjetaServicio({
+  s,
+  i,
+  handleCotizar,
+  formatoPrecio,
+}: {
+  s: ServicioDB;
+  i: number;
+  handleCotizar: (nombre: string) => void;
+  formatoPrecio: (valor: number) => string;
+}) {
+  const [isFlipped, setIsFlipped] = useState(false);
+  const Icon = ICONS[s.icono] ?? Wrench;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
+      className="w-full h-[310px] [perspective:1000px]"
+    >
+      <motion.div
+        className="relative w-full h-full"
+        style={{ transformStyle: "preserve-3d" }}
+        animate={{ rotateY: isFlipped ? 180 : 0 }}
+        transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
+      >
+        {/* CARA FRONTAL */}
+        <div
+          className="absolute inset-0 w-full h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-mist bg-white p-7"
+          style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+        >
+          <div>
+            <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-mist text-circuit transition-colors group-hover:bg-circuit group-hover:text-paper">
+              <Icon size={20} strokeWidth={2} />
+            </div>
+
+            <p className="mb-1 font-mono text-[11px] uppercase tracking-wide text-signal">
+              {CATEGORY_MAP_TO_UI[s.categoria] ?? s.categoria}
+            </p>
+            <h3 className="mb-2 line-clamp-1 font-display text-lg font-semibold text-ink">
+              {s.nombre}
+            </h3>
+            <p className="line-clamp-2 text-xs leading-relaxed text-ink/55">
+              {s.descripcion}
+            </p>
+          </div>
+
+          <div className="flex gap-2 border-t border-mist pt-4 mt-auto">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFlipped(true);
+              }}
+              className="flex flex-1 items-center justify-center gap-1 rounded-full border border-mist bg-white py-2.5 text-xs font-semibold text-ink transition-colors hover:bg-mist cursor-pointer"
+            >
+              <Sparkles size={13} className="text-signal animate-pulse" />
+              Ver más
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCotizar(s.nombre)}
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
+            >
+              Cotizar
+            </button>
+          </div>
+        </div>
+
+        {/* CARA TRASERA */}
+        <div
+          className="absolute inset-0 w-full h-full flex flex-col justify-between overflow-hidden rounded-2xl bg-circuit p-6 text-white"
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+            WebkitTransform: "rotateY(180deg)",
+          }}
+        >
+          {/* Header de la parte trasera */}
+          <div className="flex items-start justify-between">
+            <div>
+              <span className="font-mono text-[9px] uppercase tracking-widest text-spark">
+                {CATEGORY_MAP_TO_UI[s.categoria] ?? s.categoria}
+              </span>
+              <h3 className="font-display text-base font-bold text-white line-clamp-1 leading-snug">
+                {s.nombre}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsFlipped(false);
+              }}
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              title="Volver"
+            >
+              <RotateCcw size={12} />
+            </button>
+          </div>
+
+          {/* Detalles */}
+          <div className="my-3 flex-1 overflow-y-auto pr-1">
+            <p className="text-[10px] font-mono uppercase tracking-wider text-spark/70 mb-1">
+              Precio Estimado:
+            </p>
+            <p className="text-sm font-semibold text-white font-mono mb-3">
+              {s.precioAproximado > 0 ? formatoPrecio(s.precioAproximado) : "Según diagnóstico"}
+            </p>
+
+            <p className="text-[10px] font-mono uppercase tracking-wider text-spark/70 mb-1">
+              Plazo de Entrega:
+            </p>
+            <p className="text-xs text-white mb-3">
+              {s.tiempoEstimado}
+            </p>
+
+            <p className="text-[10px] font-mono uppercase tracking-wider text-spark/70 mb-1">
+              Descripción Completa:
+            </p>
+            <p className="text-[11px] text-white/90 leading-relaxed font-sans">
+              {s.descripcion}
+            </p>
+          </div>
+
+          {/* Botón trasero de cotización */}
+          <div className="border-t border-white/15 pt-3">
+            <button
+              type="button"
+              onClick={() => handleCotizar(s.nombre)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white py-2 text-xs font-semibold text-circuit transition-colors hover:bg-white/90 cursor-pointer"
+            >
+              Cotizar en WhatsApp
+            </button>
+          </div>
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
