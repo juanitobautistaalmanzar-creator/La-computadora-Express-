@@ -168,6 +168,67 @@ function TicketDiagnostico() {
     return () => clearInterval(intervalo);
   }, [estaConsultando, ordenConsultada]);
 
+  // Escuchar parámetro URL de rastreo automático
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const codigoRastreo = params.get("track");
+
+    if (codigoRastreo) {
+      const numeroLimpio = codigoRastreo.replace(/\D/g, "");
+      if (numeroLimpio) {
+        setBusqueda(numeroLimpio);
+        
+        const realizarBusquedaAutomatica = async () => {
+          setEstaConsultando(true);
+          setOrdenConsultada(null);
+
+          try {
+            const res = await fetch(`${API_URL}/api/historial/public/lookup/${numeroLimpio}`);
+            const data = await res.json();
+
+            if (res.ok && data.exito && data.orden) {
+              const { orden } = data;
+              let color = "bg-spark/15 text-circuit border-spark/20";
+              if (orden.estado === "listo para entrega") {
+                color = "bg-emerald-50 text-emerald-800 border-emerald-100";
+              } else if (orden.estado === "en reparacion") {
+                color = "bg-signal/10 text-signal border-signal/20";
+              }
+
+              setOrdenConsultada({
+                id: `ORD-${orden.numeroOrden}`,
+                equipo: orden.equipo,
+                categoria: orden.categoria,
+                estado: orden.estado,
+                colorEstado: color,
+                tiempo: orden.tiempoEstimado,
+              });
+            } else {
+              setOrdenConsultada({
+                id: `ORD-${numeroLimpio}`,
+                equipo: "Orden no encontrada",
+                categoria: "portatil",
+                estado: "inexistente",
+                colorEstado: "bg-red-50 text-red-800 border-red-100",
+                tiempo: "N/A",
+              });
+            }
+          } catch (err) {
+            console.error("Error al consultar orden automática:", err);
+          } finally {
+            setEstaConsultando(false);
+          }
+        };
+
+        realizarBusquedaAutomatica();
+        
+        // Limpiar el parámetro de la URL
+        const urlSinParametros = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, document.title, urlSinParametros);
+      }
+    }
+  }, []);
+
   const handleSearch = async (e: FormEvent) => {
     e.preventDefault();
     if (!busqueda.trim()) return;

@@ -323,6 +323,15 @@ export default function ClientDashboard({
                         {s.precioAproximado > 0 ? formatoPrecio(s.precioAproximado) : "Según diagnóstico"}
                       </span>
                     </div>
+
+                    <div className="border-t border-mist/35 pt-3">
+                      <Link
+                        to={`/?track=${s.numeroOrden}#top`}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-mist bg-white hover:text-signal hover:border-signal hover:bg-signal/5 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                      >
+                        🔍 Rastrear con Escáner
+                      </Link>
+                    </div>
                   </div>
                 </motion.div>
               ))

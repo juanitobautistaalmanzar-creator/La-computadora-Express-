@@ -1,5 +1,6 @@
 const Compra = require("../models/Compra.model");
 const OrdenServicio = require("../models/OrdenServicio.model");
+const Usuario = require("../models/Usuario.model");
 
 // === CONTROLADORES DE COMPRAS (CLIENTES) ===
 
@@ -41,7 +42,11 @@ exports.obtenerMisCompras = async (req, res) => {
 
 exports.obtenerMisServicios = async (req, res) => {
   try {
-    const servicios = await OrdenServicio.find({ usuarioEmail: req.usuario.email }).sort({ createdAt: -1 });
+    const usuario = await Usuario.findById(req.usuario.id);
+    if (!usuario) {
+      return res.status(404).json({ exito: false, mensaje: "Usuario no encontrado." });
+    }
+    const servicios = await OrdenServicio.find({ usuarioEmail: usuario.email }).sort({ createdAt: -1 });
     res.json({ exito: true, servicios });
   } catch (error) {
     console.error("Error al obtener servicios de cliente:", error);
