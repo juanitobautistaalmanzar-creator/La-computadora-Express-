@@ -23,7 +23,7 @@ export default function Hero() {
             className="mb-5 inline-flex items-center gap-2 rounded-full border border-mist bg-white/60 px-4 py-1.5 font-mono text-xs uppercase tracking-wider text-signal"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-signal animate-pulse" />
-            servicio técnico · Bogotá
+            servicio técnico la computadora express · Bogotá
           </motion.p>
 
           <motion.h1

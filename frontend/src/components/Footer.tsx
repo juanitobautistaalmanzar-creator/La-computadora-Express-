@@ -1,4 +1,3 @@
-import { Zap } from "lucide-react";
 
 const LINKS = [
   { href: "#servicios", label: "Servicios" },
@@ -13,13 +12,12 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-14 md:px-10">
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-xs">
-            <a href="#top" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-circuit text-paper">
-                <Zap size={16} strokeWidth={2.5} />
-              </span>
-              <span className="font-display text-lg font-semibold text-ink">
-                computadora<span className="text-signal">express</span>
-              </span>
+            <a href="#top" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="La Computadora Express"
+                className="h-10 w-auto object-contain transition-transform hover:scale-102"
+              />
             </a>
             <p className="mt-4 text-sm text-ink/50">
               Servicio técnico y venta de tecnología en Bogotá. Diagnóstico

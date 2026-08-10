@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X, Zap, ShoppingCart } from "lucide-react";
+import { Menu, X, ShoppingCart } from "lucide-react";
 import { whatsappLink } from "../lib/whatsapp";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -34,15 +34,14 @@ export default function Navbar() {
           : "bg-gradient-to-b from-paper/70 to-transparent backdrop-blur-[2px]"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3.5 md:px-10">
         {/* Logo */}
-        <a href="#top" className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-circuit text-paper">
-            <Zap size={16} strokeWidth={2.5} />
-          </span>
-          <span className="font-display text-lg font-semibold tracking-tight text-ink">
-            computadora<span className="text-signal">express</span>
-          </span>
+        <a href="#top" className="flex items-center">
+          <img
+            src="/logo.png"
+            alt="La Computadora Express"
+            className="h-9 w-auto md:h-10 object-contain transition-transform hover:scale-102"
+          />
         </a>
 
         {/* Desktop links */}

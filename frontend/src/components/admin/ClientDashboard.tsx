@@ -110,11 +110,13 @@ export default function ClientDashboard({
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-mist bg-white/80 backdrop-blur-md px-6 py-4 md:px-10">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper font-display text-lg font-bold">
-              CE
-            </span>
-            <div>
+          <div className="flex items-center gap-3.5">
+            <img
+              src="/logo.png"
+              alt="La Computadora Express"
+              className="h-8 w-auto object-contain md:h-9"
+            />
+            <div className="border-l border-mist pl-3 py-0.5">
               <h1 className="font-display text-base font-bold text-ink leading-tight">
                 Mi Cuenta & Historial
               </h1>
