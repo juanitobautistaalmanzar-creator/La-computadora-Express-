@@ -17,4 +17,8 @@ router.get("/servicios/admin", verificarToken, esAdmin, controller.obtenerTodosS
 router.put("/servicios/admin/:id", verificarToken, esAdmin, controller.actualizarServicio);
 router.delete("/servicios/admin/:id", verificarToken, esAdmin, controller.eliminarServicio);
 
+// === RUTAS DE DESCARGA PDF ===
+router.get("/compras/:id/pdf", verificarToken, controller.descargarCompraPDF);
+router.get("/servicios/:id/pdf", verificarToken, controller.descargarServicioPDF);
+
 module.exports = router;

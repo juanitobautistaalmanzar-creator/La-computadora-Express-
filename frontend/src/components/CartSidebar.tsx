@@ -121,7 +121,7 @@ export default function CartSidebar() {
     if (metodoEntrega === "envio") {
       ubicacionTexto = `🏠 *Método de entrega:* Envío a Domicilio (Bogotá D.C.)\n📍 *Dirección de envío:* ${direccion.trim()}\n`;
     } else {
-      ubicacionTexto = `🏢 *Método de entrega:* Recoger en Local (Carrera 14 # 79 - 18, Oficina 201, Bogotá D.C.)\n`;
+      ubicacionTexto = `🏢 *Método de entrega:* Recoger en Local (Cr 77a No.66-39 Villa Luz, Bogotá D.C.)\n`;
     }
 
     // Generar mensaje estructurado de WhatsApp
@@ -350,7 +350,7 @@ export default function CartSidebar() {
                     <div>
                       <p className="font-semibold">🏢 Recogida en Local Comercial</p>
                       <p className="text-[10px] opacity-90 mt-0.5 font-medium">
-                        Dirección: Carrera 14 # 79 - 18, Oficina 201, Bogotá D.C.
+                        Dirección: Cr 77a No.66-39 Villa Luz, Bogotá D.C.
                       </p>
                       <p className="text-[9px] opacity-80 mt-1">
                         Horario: Lunes a sábado de 9:00 a.m. a 6:00 p.m.

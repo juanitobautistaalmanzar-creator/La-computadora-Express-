@@ -12,6 +12,7 @@ import {
   Home,
   Check,
   AlertCircle,
+  FileText,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -377,6 +378,35 @@ export default function Dashboard() {
     }
   };
 
+  const descargarPDF = async (tipo: "compras" | "servicios", id: string, extraInfo?: string) => {
+    try {
+      const res = await fetch(`${API_URL}/api/historial/${tipo}/${id}/pdf`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error("No se pudo generar el PDF.");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = tipo === "compras"
+        ? `factura-FAC-${id.substring(18).toUpperCase()}.pdf`
+        : `recibo-ORD-${extraInfo || id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Error al descargar el archivo PDF. Inténtalo de nuevo.");
+    }
+  };
+
   if (authCargando || !usuario) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper">
@@ -731,14 +761,23 @@ export default function Dashboard() {
                           <td className="p-4 text-right">
                             <div className="flex justify-end gap-1.5">
                               <button
+                                onClick={() => descargarPDF("servicios", o._id, o.numeroOrden)}
+                                className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-signal cursor-pointer"
+                                title="Descargar Recibo PDF"
+                              >
+                                <FileText size={15} />
+                              </button>
+                              <button
                                 onClick={() => abrirEditar(o)}
                                 className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-ink cursor-pointer"
+                                title="Editar Orden"
                               >
                                 <Edit2 size={15} />
                               </button>
                               <button
                                 onClick={() => handleEliminar(o._id)}
                                 className="rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                                title="Eliminar Orden"
                               >
                                 <Trash2 size={15} />
                               </button>

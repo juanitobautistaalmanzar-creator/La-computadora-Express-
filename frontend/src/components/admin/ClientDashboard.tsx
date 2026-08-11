@@ -82,6 +82,35 @@ export default function ClientDashboard({
     }
   }, [token, API_URL]);
 
+  const descargarPDF = async (tipo: "compras" | "servicios", id: string, extraInfo?: string) => {
+    try {
+      const res = await fetch(`${API_URL}/api/historial/${tipo}/${id}/pdf`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error("No se pudo generar el PDF.");
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = tipo === "compras"
+        ? `factura-FAC-${id.substring(18).toUpperCase()}.pdf`
+        : `recibo-ORD-${extraInfo || id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Error al descargar el archivo PDF. Inténtalo de nuevo.");
+    }
+  };
+
   const formatearFecha = (fechaStr: string) => {
     return new Date(fechaStr).toLocaleDateString("es-CO", {
       year: "numeric",
@@ -250,9 +279,18 @@ export default function ClientDashboard({
                     ))}
                   </div>
 
-                  <div className="border-t border-mist/50 pt-4 mt-4 flex justify-between items-center font-display text-sm font-bold text-ink">
-                    <span>Total pagado</span>
-                    <span className="font-mono text-base text-signal">{formatoPrecio(c.total)}</span>
+                  <div className="border-t border-mist/50 pt-4 mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex justify-between items-center w-full sm:w-auto gap-4 font-display text-sm font-bold text-ink">
+                      <span>Total pagado</span>
+                      <span className="font-mono text-base text-signal">{formatoPrecio(c.total)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => descargarPDF("compras", c._id)}
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-mist bg-white hover:text-signal hover:border-signal hover:bg-signal/5 px-4 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer w-full sm:w-auto"
+                    >
+                      📥 Descargar Factura
+                    </button>
                   </div>
                 </motion.div>
               ))
@@ -326,13 +364,20 @@ export default function ClientDashboard({
                       </span>
                     </div>
 
-                    <div className="border-t border-mist/35 pt-3">
+                    <div className="border-t border-mist/35 pt-3 flex gap-2">
                       <Link
                         to={`/?track=${s.numeroOrden}#top`}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-mist bg-white hover:text-signal hover:border-signal hover:bg-signal/5 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-mist bg-white hover:text-signal hover:border-signal hover:bg-signal/5 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
                       >
-                        🔍 Rastrear con Escáner
+                        🔍 Rastrear
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => descargarPDF("servicios", s._id, s.numeroOrden)}
+                        className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-mist bg-white hover:text-signal hover:border-signal hover:bg-signal/5 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
+                      >
+                        📥 Recibo PDF
+                      </button>
                     </div>
                   </div>
                 </motion.div>

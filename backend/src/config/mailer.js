@@ -58,4 +58,75 @@ const enviarCorreoRestablecerPassword = async ({ email, nombre, token }) => {
   });
 };
 
-module.exports = { transporter, enviarCorreoContacto, enviarCorreoRestablecerPassword };
+/**
+ * Envía un correo con la factura PDF de compra adjunta.
+ */
+const enviarCorreoFacturaCompra = async ({ email, nombre, compraId, pdfBuffer }) => {
+  await transporter.sendMail({
+    from: `"La Computadora Express" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: `🛒 Confirmación de Compra - Factura FAC-${compraId.toString().substring(18).toUpperCase()}`,
+    html: `
+      <div style="font-family: sans-serif; color: #0b1f33; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e4ecf6; border-radius: 12px; background-color: #ffffff;">
+        <h2 style="font-size: 20px; border-bottom: 2px solid #e4ecf6; padding-bottom: 10px; color: #2e75b6;">¡Gracias por tu compra!</h2>
+        <p>Hola, <strong>${nombre}</strong>,</p>
+        <p>Hemos registrado correctamente tu compra en nuestra tienda. Queremos informarte que ya estamos procesando tus productos.</p>
+        <p>Adjunto a este correo electrónico encontrarás tu <strong>Factura de Venta</strong> en formato PDF para tus registros y soporte.</p>
+        <div style="background-color: #f4f7fb; padding: 15px; border-radius: 8px; margin: 20px 0; border: 1px solid #e4ecf6;">
+          <p style="margin: 0; font-size: 13px;"><strong>Número de Factura:</strong> FAC-${compraId.toString().substring(18).toUpperCase()}</p>
+          <p style="margin: 5px 0 0 0; font-size: 13px;"><strong>Punto de Entrega:</strong> Retiro en local (Villa Luz) o Envío a Domicilio (según seleccionaste).</p>
+        </div>
+        <p>Si tienes alguna duda sobre tu despacho o retiro, puedes escribirnos directamente a nuestra línea de soporte de WhatsApp.</p>
+        <hr style="border: 0; border-top: 1px solid #e4ecf6; margin: 20px 0;" />
+        <p style="font-size: 11px; color: #a0aec0; text-align: center;">La Computadora Express · Soporte de Tecnología · Bogotá</p>
+      </div>
+    `,
+    attachments: [
+      {
+        filename: `factura-FAC-${compraId.toString().substring(18).toUpperCase()}.pdf`,
+        content: pdfBuffer,
+      },
+    ],
+  });
+};
+
+/**
+ * Envía un correo con el recibo PDF de soporte técnico adjunto (Recibo de Ingreso).
+ */
+const enviarCorreoReciboServicio = async ({ email, nombre, orden, pdfBuffer }) => {
+  await transporter.sendMail({
+    from: `"La Computadora Express - Soporte" <${process.env.EMAIL_USER}>`,
+    to: email,
+    subject: `🔧 Recibo de Soporte Técnico - Orden ORD-${orden.numeroOrden}`,
+    html: `
+      <div style="font-family: sans-serif; color: #0b1f33; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e4ecf6; border-radius: 12px; background-color: #ffffff;">
+        <h2 style="font-size: 20px; border-bottom: 2px solid #e4ecf6; padding-bottom: 10px; color: #1f4e79;">Recibo de Soporte Técnico</h2>
+        <p>Hola, <strong>${nombre}</strong>,</p>
+        <p>Hemos ingresado con éxito tu equipo <strong>${orden.equipo}</strong> a nuestro laboratorio de soporte técnico.</p>
+        <p>Adjunto a este correo electrónico encontrarás el <strong>Recibo de Soporte Técnico</strong> oficial en formato PDF. Te recomendamos conservarlo en tu celular para presentarlo el día de la reclamación y entrega física.</p>
+        <div style="background-color: #f4f7fb; padding: 15px; border-radius: 8px; margin: 20px 0; border: 1px solid #e4ecf6;">
+          <p style="margin: 0; font-size: 13px;"><strong>Número de Orden:</strong> ORD-${orden.numeroOrden}</p>
+          <p style="margin: 5px 0 0 0; font-size: 13px;"><strong>Falla Reportada:</strong> ${orden.descripcion}</p>
+          <p style="margin: 5px 0 0 0; font-size: 13px;"><strong>Estado Inicial:</strong> ${orden.estado.toUpperCase()}</p>
+        </div>
+        <p>Puedes realizar el seguimiento de tu reparación ingresando el código <strong>${orden.numeroOrden}</strong> en el buscador de nuestra página de inicio.</p>
+        <hr style="border: 0; border-top: 1px solid #e4ecf6; margin: 20px 0;" />
+        <p style="font-size: 11px; color: #a0aec0; text-align: center;">La Computadora Express · Cr 77a No.66-39 Villa Luz, Bogotá</p>
+      </div>
+    `,
+    attachments: [
+      {
+        filename: `recibo-ORD-${orden.numeroOrden}.pdf`,
+        content: pdfBuffer,
+      },
+    ],
+  });
+};
+
+module.exports = {
+  transporter,
+  enviarCorreoContacto,
+  enviarCorreoRestablecerPassword,
+  enviarCorreoFacturaCompra,
+  enviarCorreoReciboServicio,
+};

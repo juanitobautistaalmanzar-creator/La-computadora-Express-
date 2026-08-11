@@ -34,7 +34,7 @@ function LandingPage() {
     "priceRange": "$$",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Carrera 14 # 79 - 18",
+      "streetAddress": "Cr 77a No.66-39 Villa Luz",
       "addressLocality": "Bogotá",
       "addressRegion": "Cundinamarca",
       "postalCode": "110221",
@@ -42,8 +42,8 @@ function LandingPage() {
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 4.6617,
-      "longitude": -74.0628,
+      "latitude": 4.6781,
+      "longitude": -74.1084,
     },
     "hasMap": "https://share.google/1Dj3rZ0AKiBbTEU0W",
     "openingHoursSpecification": [

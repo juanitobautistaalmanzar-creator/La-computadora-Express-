@@ -1,6 +1,8 @@
 const Compra = require("../models/Compra.model");
 const OrdenServicio = require("../models/OrdenServicio.model");
 const Usuario = require("../models/Usuario.model");
+const pdfGenerator = require("../utils/pdfGenerator");
+const { enviarCorreoFacturaCompra, enviarCorreoReciboServicio } = require("../config/mailer");
 
 // === CONTROLADORES DE COMPRAS (CLIENTES) ===
 
@@ -21,6 +23,25 @@ exports.crearCompra = async (req, res) => {
     });
 
     await nuevaCompra.save();
+
+    // Buscar al usuario para enviarle el correo con la factura
+    const usuario = await Usuario.findById(req.usuario.id);
+    if (usuario) {
+      (async () => {
+        try {
+          const pdfBuffer = await pdfGenerator.generarPDFCompra(nuevaCompra, usuario);
+          await enviarCorreoFacturaCompra({
+            email: usuario.email,
+            nombre: usuario.nombre,
+            compraId: nuevaCompra._id,
+            pdfBuffer,
+          });
+        } catch (err) {
+          console.error("Error al enviar correo de factura de compra:", err);
+        }
+      })();
+    }
+
     res.status(201).json({ exito: true, compra: nuevaCompra });
   } catch (error) {
     console.error("Error al registrar compra:", error);
@@ -100,6 +121,30 @@ exports.crearOrdenServicio = async (req, res) => {
     });
 
     await nuevaOrden.save();
+
+    // Intentar buscar el nombre real del cliente registrado, o usar fallback
+    let nombreCliente = "Cliente Computadora Express";
+    const clienteExistente = await Usuario.findOne({ email: usuarioEmail.trim().toLowerCase() });
+    if (clienteExistente) {
+      nombreCliente = clienteExistente.nombre;
+    }
+
+    // Generar PDF y enviar correo en segundo plano
+    (async () => {
+      try {
+        const dummyUser = { nombre: nombreCliente, email: usuarioEmail };
+        const pdfBuffer = await pdfGenerator.generarPDFServicio(nuevaOrden, dummyUser);
+        await enviarCorreoReciboServicio({
+          email: usuarioEmail,
+          nombre: nombreCliente,
+          orden: nuevaOrden,
+          pdfBuffer,
+        });
+      } catch (err) {
+        console.error("Error al enviar correo de recibo de servicio:", err);
+      }
+    })();
+
     res.status(201).json({ exito: true, orden: nuevaOrden });
   } catch (error) {
     console.error("Error al crear orden de servicio:", error);
@@ -160,5 +205,70 @@ exports.eliminarServicio = async (req, res) => {
   } catch (error) {
     console.error("Error al eliminar orden de servicio:", error);
     res.status(500).json({ exito: false, mensaje: "Error al eliminar la orden de servicio." });
+  }
+};
+
+exports.descargarCompraPDF = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const compra = await Compra.findById(id);
+
+    if (!compra) {
+      return res.status(404).json({ exito: false, mensaje: "Compra no encontrada." });
+    }
+
+    if (compra.usuario.toString() !== req.usuario.id && req.usuario.rol !== "admin") {
+      return res.status(403).json({ exito: false, mensaje: "No tienes permiso para descargar esta factura." });
+    }
+
+    const usuario = await Usuario.findById(compra.usuario);
+    if (!usuario) {
+      return res.status(404).json({ exito: false, mensaje: "Usuario no encontrado." });
+    }
+
+    const pdfBuffer = await pdfGenerator.generarPDFCompra(compra, usuario);
+    const filename = `factura-FAC-${compra._id.toString().substring(18).toUpperCase()}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error("Error al descargar PDF de compra:", error);
+    res.status(500).json({ exito: false, mensaje: "Error al generar el PDF de la factura." });
+  }
+};
+
+exports.descargarServicioPDF = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const orden = await OrdenServicio.findById(id);
+
+    if (!orden) {
+      return res.status(404).json({ exito: false, mensaje: "Orden de servicio no encontrada." });
+    }
+
+    if (req.usuario.rol !== "admin") {
+      const usuario = await Usuario.findById(req.usuario.id);
+      if (!usuario || usuario.email.toLowerCase() !== orden.usuarioEmail.toLowerCase()) {
+        return res.status(403).json({ exito: false, mensaje: "No tienes permiso para ver este recibo." });
+      }
+    }
+
+    let nombreCliente = "Cliente Computadora Express";
+    const clienteExistente = await Usuario.findOne({ email: orden.usuarioEmail.trim().toLowerCase() });
+    if (clienteExistente) {
+      nombreCliente = clienteExistente.nombre;
+    }
+
+    const dummyUser = { nombre: nombreCliente, email: orden.usuarioEmail };
+    const pdfBuffer = await pdfGenerator.generarPDFServicio(orden, dummyUser);
+    const filename = `recibo-ORD-${orden.numeroOrden}.pdf`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+    res.send(pdfBuffer);
+  } catch (error) {
+    console.error("Error al descargar PDF de servicio:", error);
+    res.status(500).json({ exito: false, mensaje: "Error al generar el PDF del recibo." });
   }
 };
