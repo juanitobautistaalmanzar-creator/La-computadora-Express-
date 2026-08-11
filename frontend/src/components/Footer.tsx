@@ -46,9 +46,21 @@ export default function Footer() {
                 contacto
               </p>
               <ul className="space-y-2 text-sm text-ink/60">
-                <li>+57 300 000 0000</li>
-                <li>contacto@computadoraexpress.com</li>
-                <li>Bogotá, Colombia</li>
+                <li>
+                  <a href="https://wa.me/573132506003" className="hover:text-signal transition-colors">
+                    +57 313 250 6003
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:jjimmyroncancio@gmail.com" className="hover:text-signal transition-colors">
+                    jjimmyroncancio@gmail.com
+                  </a>
+                </li>
+                <li>
+                  <a href="https://share.google/1Dj3rZ0AKiBbTEU0W" target="_blank" rel="noopener noreferrer" className="hover:text-signal transition-colors">
+                    Cr 77a No.66-39 Villa Luz, Bogotá, Colombia
+                  </a>
+                </li>
               </ul>
             </div>
           </div>

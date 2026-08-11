@@ -215,7 +215,7 @@ exports.generarPDFServicio = (orden, usuario) => {
       doc.text("La Computadora Express SAS", 320, 155);
       doc.text("Dirección: Cr 77a No.66-39 Villa Luz, Bogotá", 320, 168);
       doc.text("Línea de soporte: +57 313 250 6003", 320, 181);
-      doc.text("Email: soporte@computadoraexpress.com", 320, 194);
+      doc.text("Email: jjimmyroncancio@gmail.com", 320, 194);
 
       // Línea divisora
       doc.moveTo(40, 220).lineTo(555, 220).stroke(colorMist);
