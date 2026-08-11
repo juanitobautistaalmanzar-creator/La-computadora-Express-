@@ -16,6 +16,8 @@ router.post("/servicios/admin", verificarToken, esAdmin, controller.crearOrdenSe
 router.get("/servicios/admin", verificarToken, esAdmin, controller.obtenerTodosServicios);
 router.put("/servicios/admin/:id", verificarToken, esAdmin, controller.actualizarServicio);
 router.delete("/servicios/admin/:id", verificarToken, esAdmin, controller.eliminarServicio);
+router.get("/compras/admin", verificarToken, esAdmin, controller.obtenerTodasCompras);
+router.put("/compras/admin/:id", verificarToken, esAdmin, controller.actualizarCompraAdmin);
 
 // === RUTAS DE DESCARGA PDF ===
 router.get("/compras/:id/pdf", verificarToken, controller.descargarCompraPDF);

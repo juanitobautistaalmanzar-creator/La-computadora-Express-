@@ -84,10 +84,11 @@ export default function Dashboard() {
   };
 
   // Estados de carga e interfaz
-  const [seccion, setSeccion] = useState<"productos" | "servicios" | "ordenes">("productos");
+  const [seccion, setSeccion] = useState<"productos" | "servicios" | "ordenes" | "ventas">("productos");
   const [productos, setProductos] = useState<Producto[]>([]);
   const [servicios, setServicios] = useState<Servicio[]>([]);
   const [ordenes, setOrdenes] = useState<any[]>([]);
+  const [compras, setCompras] = useState<any[]>([]);
   const [cargando, setCargando] = useState(true);
 
   // Estados del Modal
@@ -127,6 +128,7 @@ export default function Dashboard() {
     estado: "en diagnostico",
     precioAproximado: 0,
     tiempoEstimado: "1-2 días",
+    estadoPago: "pendiente",
   });
 
   const [guardando, setGuardando] = useState(false);
@@ -147,19 +149,22 @@ export default function Dashboard() {
     setCargando(true);
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [resProd, resServ, resOrd] = await Promise.all([
+      const [resProd, resServ, resOrd, resComp] = await Promise.all([
         fetch(`${API_URL}/api/productos`, { headers }),
         fetch(`${API_URL}/api/servicios`, { headers }),
         fetch(`${API_URL}/api/historial/servicios/admin`, { headers }),
+        fetch(`${API_URL}/api/historial/compras/admin`, { headers }),
       ]);
 
       const dataProd = await resProd.json();
       const dataServ = await resServ.json();
       const dataOrd = await resOrd.json();
+      const dataComp = await resComp.json();
 
       if (dataProd.exito) setProductos(dataProd.productos);
       if (dataServ.exito) setServicios(dataServ.servicios);
       if (dataOrd.exito) setOrdenes(dataOrd.servicios);
+      if (dataComp.exito) setCompras(dataComp.compras);
     } catch (err) {
       console.error("Error al cargar datos del panel:", err);
     } finally {
@@ -211,6 +216,7 @@ export default function Dashboard() {
       estado: "en diagnostico",
       precioAproximado: 0,
       tiempoEstimado: "1-2 días",
+      estadoPago: "pendiente",
     });
     setModalAbierto(true);
   };
@@ -250,6 +256,7 @@ export default function Dashboard() {
         estado: item.estado,
         precioAproximado: item.precioAproximado,
         tiempoEstimado: item.tiempoEstimado,
+        estadoPago: item.estadoPago || "pendiente",
       });
     }
     setModalAbierto(true);
@@ -407,6 +414,34 @@ export default function Dashboard() {
     }
   };
 
+  const habilitarPagoCompra = async (compraId: string) => {
+    if (!confirm("¿Deseas habilitar esta factura y marcar el pedido como PAGADO? Esto enviará un correo con la factura PDF al cliente.")) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/api/historial/compras/admin/${compraId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ estadoPago: "pagado" }),
+      });
+
+      const data = res.ok ? await res.json() : null;
+      if (data && data.exito) {
+        alert("¡Factura habilitada y correo enviado con éxito!");
+        cargarDatos();
+      } else {
+        alert(data?.mensaje ?? "Error al habilitar la factura.");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Error de conexión al habilitar la factura.");
+    }
+  };
+
   if (authCargando || !usuario) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper">
@@ -510,10 +545,10 @@ export default function Dashboard() {
 
         {/* Section Tabs & Add Button */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex rounded-xl bg-mist/65 p-1">
+          <div className="flex rounded-xl bg-mist/65 p-1 flex-wrap gap-1 sm:flex-nowrap">
             <button
               onClick={() => setSeccion("productos")}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 seccion === "productos"
                   ? "bg-white text-ink shadow-sm"
                   : "text-ink/60 hover:text-ink"
@@ -523,7 +558,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setSeccion("servicios")}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 seccion === "servicios"
                   ? "bg-white text-ink shadow-sm"
                   : "text-ink/60 hover:text-ink"
@@ -533,7 +568,7 @@ export default function Dashboard() {
             </button>
             <button
               onClick={() => setSeccion("ordenes")}
-              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 seccion === "ordenes"
                   ? "bg-white text-ink shadow-sm"
                   : "text-ink/60 hover:text-ink"
@@ -541,15 +576,27 @@ export default function Dashboard() {
             >
               Órdenes de Servicio
             </button>
+            <button
+              onClick={() => setSeccion("ventas")}
+              className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                seccion === "ventas"
+                  ? "bg-white text-ink shadow-sm"
+                  : "text-ink/60 hover:text-ink"
+              }`}
+            >
+              🛒 Ventas / Pedidos
+            </button>
           </div>
 
-          <button
-            onClick={abrirCrear}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-xs font-medium text-paper transition-opacity hover:opacity-90 animate-fade-in"
-          >
-            <Plus size={16} />
-            Agregar {seccion === "productos" ? "Producto" : seccion === "servicios" ? "Servicio" : "Orden"}
-          </button>
+          {seccion !== "ventas" && (
+            <button
+              onClick={abrirCrear}
+              className="flex items-center justify-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-xs font-medium text-paper transition-opacity hover:opacity-90 animate-fade-in cursor-pointer"
+            >
+              <Plus size={16} />
+              Agregar {seccion === "productos" ? "Producto" : seccion === "servicios" ? "Servicio" : "Orden"}
+            </button>
+          )}
         </div>
 
         {/* Table / List */}
@@ -579,13 +626,21 @@ export default function Dashboard() {
                         <th className="p-4">Tiempo</th>
                         <th className="p-4">Estado</th>
                       </>
-                    ) : (
+                    ) : seccion === "ordenes" ? (
                       <>
                         <th className="p-4">N.º Orden</th>
                         <th className="p-4">Cliente (Email)</th>
                         <th className="p-4">Equipo</th>
                         <th className="p-4">Estado</th>
                         <th className="p-4">Costo / Plazo</th>
+                      </>
+                    ) : (
+                      <>
+                        <th className="p-4">N.º Pedido</th>
+                        <th className="p-4">Cliente (Email)</th>
+                        <th className="p-4">Despacho / Dirección</th>
+                        <th className="p-4">Total</th>
+                        <th className="p-4">Estado Pago</th>
                       </>
                     )}
                     <th className="p-4 text-right">Acciones</th>
@@ -715,7 +770,7 @@ export default function Dashboard() {
                         </tr>
                       ))
                     )
-                  ) : (
+                  ) : seccion === "ordenes" ? (
                     ordenes.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="p-8 text-center text-ink/40">
@@ -781,6 +836,79 @@ export default function Dashboard() {
                               >
                                 <Trash2 size={15} />
                               </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )
+                  ) : (
+                    /* Ventas / Pedidos */
+                    compras.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-8 text-center text-ink/40">
+                          No hay compras registradas en la tienda
+                        </td>
+                      </tr>
+                    ) : (
+                      compras.map((c) => (
+                        <tr key={c._id} className="hover:bg-paper/40">
+                          <td className="p-4 font-mono font-bold text-ink text-xs">
+                            FAC-{c._id.toString().substring(18).toUpperCase()}
+                          </td>
+                          <td className="p-4">
+                            <div className="font-semibold text-ink text-xs">
+                              {c.usuario?.nombre || "Cliente"}
+                            </div>
+                            <div className="text-[10px] text-ink/50 font-mono">
+                              {c.usuario?.email || "Sin email"}
+                            </div>
+                          </td>
+                          <td className="p-4 text-xs">
+                            <span className="font-semibold text-ink">
+                              {c.metodoEntrega === "envio" ? "🚚 Envío" : "🏪 Retiro"}
+                            </span>
+                            {c.direccion && (
+                              <div className="text-[10px] text-ink/50 mt-0.5 truncate max-w-[200px]" title={c.direccion}>
+                                {c.direccion}
+                              </div>
+                            )}
+                          </td>
+                          <td className="p-4 font-mono font-semibold text-ink text-xs">
+                            {formatoPrecio(c.total)}
+                          </td>
+                          <td className="p-4">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider font-mono ${
+                                c.estadoPago === "pagado"
+                                  ? "bg-emerald-50 text-emerald-800 border-emerald-100"
+                                  : "bg-amber-50 text-amber-800 border-amber-100"
+                              }`}
+                            >
+                              <span className={`h-1.5 w-1.5 rounded-full ${
+                                c.estadoPago === "pagado" ? "bg-emerald-500" : "bg-amber-500"
+                              }`} />
+                              {c.estadoPago || "pendiente"}
+                            </span>
+                          </td>
+                          <td className="p-4 text-right">
+                            <div className="flex justify-end gap-1.5">
+                              {c.estadoPago !== "pagado" ? (
+                                <button
+                                  onClick={() => habilitarPagoCompra(c._id)}
+                                  className="flex items-center gap-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 px-2.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors"
+                                  title="Marcar como PAGADO y enviar factura"
+                                >
+                                  ✔ Habilitar Factura
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => descargarPDF("compras", c._id)}
+                                  className="rounded-lg p-2 text-ink/60 transition-colors hover:bg-mist hover:text-signal cursor-pointer"
+                                  title="Descargar Factura PDF"
+                                >
+                                  <FileText size={15} />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -1091,7 +1219,7 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                       <div>
                         <label className="mb-1 block text-xs font-medium text-ink/60">Costo Estimado (COP)</label>
                         <input
@@ -1114,7 +1242,7 @@ export default function Dashboard() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs font-medium text-ink/60">Estado</label>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Estado Técnico</label>
                         <select
                           value={formOrd.estado}
                           onChange={(e) => setFormOrd({ ...formOrd, estado: e.target.value })}
@@ -1123,6 +1251,17 @@ export default function Dashboard() {
                           <option value="en diagnostico">En diagnóstico</option>
                           <option value="en reparacion">En reparación</option>
                           <option value="listo para entrega">Listo para entrega</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">Habilitar Factura (Pago)</label>
+                        <select
+                          value={formOrd.estadoPago}
+                          onChange={(e) => setFormOrd({ ...formOrd, estadoPago: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-signal capitalize"
+                        >
+                          <option value="pendiente">Pendiente</option>
+                          <option value="pagado">Pagado (Enviar Factura)</option>
                         </select>
                       </div>
                     </div>

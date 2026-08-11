@@ -44,6 +44,11 @@ const ordenServicioSchema = new mongoose.Schema(
       type: String,
       default: "1-2 días",
     },
+    estadoPago: {
+      type: String,
+      enum: ["pendiente", "pagado"],
+      default: "pendiente",
+    },
   },
   { timestamps: true }
 );

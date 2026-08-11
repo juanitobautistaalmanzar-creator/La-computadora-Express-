@@ -42,6 +42,11 @@ const compraSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    estadoPago: {
+      type: String,
+      enum: ["pendiente", "pagado"],
+      default: "pendiente",
+    },
   },
   { timestamps: true }
 );

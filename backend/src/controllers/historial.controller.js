@@ -20,28 +20,10 @@ exports.crearCompra = async (req, res) => {
       total,
       metodoEntrega,
       direccion,
+      estadoPago: "pendiente", // Por defecto pendiente
     });
 
     await nuevaCompra.save();
-
-    // Buscar al usuario para enviarle el correo con la factura
-    const usuario = await Usuario.findById(req.usuario.id);
-    if (usuario) {
-      (async () => {
-        try {
-          const pdfBuffer = await pdfGenerator.generarPDFCompra(nuevaCompra, usuario);
-          await enviarCorreoFacturaCompra({
-            email: usuario.email,
-            nombre: usuario.nombre,
-            compraId: nuevaCompra._id,
-            pdfBuffer,
-          });
-        } catch (err) {
-          console.error("Error al enviar correo de factura de compra:", err);
-        }
-      })();
-    }
-
     res.status(201).json({ exito: true, compra: nuevaCompra });
   } catch (error) {
     console.error("Error al registrar compra:", error);
@@ -165,7 +147,12 @@ exports.obtenerTodosServicios = async (req, res) => {
 exports.actualizarServicio = async (req, res) => {
   try {
     const { id } = req.params;
-    const { usuarioEmail, equipo, categoria, descripcion, estado, precioAproximado, tiempoEstimado } = req.body;
+    const { usuarioEmail, equipo, categoria, descripcion, estado, precioAproximado, tiempoEstimado, estadoPago } = req.body;
+
+    const antes = await OrdenServicio.findById(id);
+    if (!antes) {
+      return res.status(404).json({ exito: false, mensaje: "Orden no encontrada." });
+    }
 
     const orden = await OrdenServicio.findByIdAndUpdate(
       id,
@@ -177,12 +164,32 @@ exports.actualizarServicio = async (req, res) => {
         estado,
         precioAproximado,
         tiempoEstimado,
+        estadoPago,
       },
       { new: true }
     );
 
-    if (!orden) {
-      return res.status(404).json({ exito: false, mensaje: "Orden no encontrada." });
+    // Si cambió a pagado, generar PDF y enviar al cliente
+    if (antes.estadoPago !== "pagado" && orden.estadoPago === "pagado") {
+      (async () => {
+        try {
+          let nombreCliente = "Cliente Computadora Express";
+          const clienteExistente = await Usuario.findOne({ email: orden.usuarioEmail.trim().toLowerCase() });
+          if (clienteExistente) {
+            nombreCliente = clienteExistente.nombre;
+          }
+          const dummyUser = { nombre: nombreCliente, email: orden.usuarioEmail };
+          const pdfBuffer = await pdfGenerator.generarPDFServicio(orden, dummyUser);
+          await enviarCorreoReciboServicio({
+            email: orden.usuarioEmail,
+            nombre: nombreCliente,
+            orden: orden,
+            pdfBuffer,
+          });
+        } catch (err) {
+          console.error("Error al enviar correo de recibo pagado:", err);
+        }
+      })();
     }
 
     res.json({ exito: true, orden });
@@ -270,5 +277,60 @@ exports.descargarServicioPDF = async (req, res) => {
   } catch (error) {
     console.error("Error al descargar PDF de servicio:", error);
     res.status(500).json({ exito: false, mensaje: "Error al generar el PDF del recibo." });
+  }
+};
+
+exports.obtenerTodasCompras = async (req, res) => {
+  try {
+    const compras = await Compra.find()
+      .populate("usuario", "nombre email")
+      .sort({ createdAt: -1 });
+    res.json({ exito: true, compras });
+  } catch (error) {
+    console.error("Error al obtener todas las compras:", error);
+    res.status(500).json({ exito: false, mensaje: "Error al listar las compras." });
+  }
+};
+
+exports.actualizarCompraAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { estadoPago } = req.body;
+
+    const antes = await Compra.findById(id);
+    if (!antes) {
+      return res.status(404).json({ exito: false, mensaje: "Compra no encontrada." });
+    }
+
+    const compra = await Compra.findByIdAndUpdate(
+      id,
+      { estadoPago },
+      { new: true }
+    );
+
+    // Si cambió a pagado, generar PDF y enviar factura por correo
+    if (antes.estadoPago !== "pagado" && compra.estadoPago === "pagado") {
+      const usuario = await Usuario.findById(compra.usuario);
+      if (usuario) {
+        (async () => {
+          try {
+            const pdfBuffer = await pdfGenerator.generarPDFCompra(compra, usuario);
+            await enviarCorreoFacturaCompra({
+              email: usuario.email,
+              nombre: usuario.nombre,
+              compraId: compra._id,
+              pdfBuffer,
+            });
+          } catch (err) {
+            console.error("Error al enviar correo de factura de compra autorizada:", err);
+          }
+        })();
+      }
+    }
+
+    res.json({ exito: true, compra });
+  } catch (error) {
+    console.error("Error al actualizar estado de compra:", error);
+    res.status(500).json({ exito: false, mensaje: "Error al actualizar la compra." });
   }
 };

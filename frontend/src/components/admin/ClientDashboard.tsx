@@ -16,6 +16,7 @@ type Compra = {
   total: number;
   metodoEntrega: "envio" | "local";
   direccion?: string;
+  estadoPago?: string;
   createdAt: string;
 };
 
@@ -28,6 +29,7 @@ type OrdenServicio = {
   estado: "en diagnostico" | "en reparacion" | "listo para entrega";
   precioAproximado: number;
   tiempoEstimado: string;
+  estadoPago?: string;
   createdAt: string;
 };
 
@@ -248,18 +250,28 @@ export default function ClientDashboard({
                       <p className="font-mono text-[10px] uppercase text-ink/40">Fecha de compra</p>
                       <p className="text-sm font-semibold text-ink">{formatearFecha(c.createdAt)}</p>
                     </div>
-                    <div className="flex items-center gap-2 rounded-xl bg-mist/35 border border-mist/55 px-3 py-1.5 text-xs text-ink/80">
-                      {c.metodoEntrega === "envio" ? (
-                        <>
-                          <Truck size={14} className="text-circuit" />
-                          <span>Envío a: <strong>{c.direccion || "Bogotá"}</strong></span>
-                        </>
-                      ) : (
-                        <>
-                          <Store size={14} className="text-emerald-600" />
-                          <span>Retiro en Local Comercial</span>
-                        </>
-                      )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
+                        c.estadoPago === "pagado"
+                          ? "bg-emerald-50 text-emerald-800 border-emerald-100"
+                          : "bg-amber-50 text-amber-800 border-amber-100"
+                      }`}>
+                        <span className={`h-1 w-1 rounded-full ${c.estadoPago === "pagado" ? "bg-emerald-500" : "bg-amber-500"}`} />
+                        {c.estadoPago || "pendiente"}
+                      </span>
+                      <div className="flex items-center gap-2 rounded-xl bg-mist/35 border border-mist/55 px-3 py-1.5 text-xs text-ink/80">
+                        {c.metodoEntrega === "envio" ? (
+                          <>
+                            <Truck size={14} className="text-circuit" />
+                            <span>Envío a: <strong>{c.direccion || "Bogotá"}</strong></span>
+                          </>
+                        ) : (
+                          <>
+                            <Store size={14} className="text-emerald-600" />
+                            <span>Retiro en Local Comercial</span>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -346,6 +358,18 @@ export default function ClientDashboard({
                       <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${getStatusStyle(s.estado)}`}>
                         <span className={`h-1 w-1 rounded-full ${s.estado === "listo para entrega" ? "bg-emerald-500" : "bg-signal"}`} />
                         {s.estado}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-mist/35 pt-3 text-xs">
+                      <span className="font-mono text-ink/40">Estado de pago</span>
+                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
+                        s.estadoPago === "pagado"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                          : "bg-amber-50 text-amber-700 border-amber-100"
+                      }`}>
+                        <span className={`h-1 w-1 rounded-full ${s.estadoPago === "pagado" ? "bg-emerald-500" : "bg-amber-500"}`} />
+                        {s.estadoPago || "pendiente"}
                       </span>
                     </div>
 

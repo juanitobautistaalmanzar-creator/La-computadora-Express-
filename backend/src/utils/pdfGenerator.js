@@ -67,7 +67,8 @@ exports.generarPDFCompra = (compra, usuario) => {
       doc.fillColor(colorInk).font("Helvetica-Bold").fontSize(10).text("FACTURA DE VENTA", 390, 45);
       doc.font("Helvetica-Bold").fontSize(12).fillColor(colorSignal).text(`FAC-${compra._id.toString().substring(18).toUpperCase()}`, 390, 58);
       doc.font("Helvetica").fontSize(8).fillColor(colorInk).text(`Fecha: ${formatoFecha(compra.createdAt)}`, 390, 75);
-      doc.text("Estado: PAGADO", 390, 87);
+      const estPago = (compra.estadoPago || "pendiente").toUpperCase();
+      doc.fillColor(estPago === "PAGADO" ? "#059669" : "#d97706").font("Helvetica-Bold").text(`Estado: ${estPago}`, 390, 87);
 
       // Línea divisora
       doc.moveTo(40, 125).lineTo(555, 125).stroke(colorSignal);
@@ -190,12 +191,14 @@ exports.generarPDFServicio = (orden, usuario) => {
       }
 
       // Caja metadata de soporte (Derecha)
-      doc.rect(380, 35, 175, 75).fill(colorPaper);
-      doc.rect(380, 35, 175, 75).stroke(colorMist);
-      doc.fillColor(colorInk).font("Helvetica-Bold").fontSize(10).text("RECIBO DE SOPORTE TÉCNICO", 390, 45);
-      doc.font("Helvetica-Bold").fontSize(12).fillColor(colorSignal).text(`ORD-${orden.numeroOrden}`, 390, 58);
-      doc.font("Helvetica").fontSize(8).fillColor(colorInk).text(`Fecha de Ingreso: ${formatoFecha(orden.createdAt)}`, 390, 75);
-      doc.text(`Estado: ${orden.estado.toUpperCase()}`, 390, 87);
+      doc.rect(380, 30, 175, 80).fill(colorPaper);
+      doc.rect(380, 30, 175, 80).stroke(colorMist);
+      doc.fillColor(colorInk).font("Helvetica-Bold").fontSize(8).text("RECIBO DE SOPORTE TÉCNICO", 390, 38);
+      doc.font("Helvetica-Bold").fontSize(11).fillColor(colorSignal).text(`ORD-${orden.numeroOrden}`, 390, 48);
+      doc.font("Helvetica").fontSize(8).fillColor(colorInk).text(`Fecha: ${formatoFecha(orden.createdAt)}`, 390, 62);
+      doc.text(`Estado: ${orden.estado.toUpperCase()}`, 390, 74);
+      const estPago = (orden.estadoPago || "pendiente").toUpperCase();
+      doc.fillColor(estPago === "PAGADO" ? "#059669" : "#d97706").font("Helvetica-Bold").text(`Pago: ${estPago}`, 390, 86);
 
       // Línea divisora
       doc.moveTo(40, 125).lineTo(555, 125).stroke(colorSignal);
