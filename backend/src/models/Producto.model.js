@@ -29,6 +29,8 @@ const productoSchema = new mongoose.Schema(
         "parlantes",
         "cables",
         "accesorios",
+        "cargadores_portatil",
+        "cargadores_celular",
         "otros",
       ],
     },
@@ -44,6 +46,10 @@ const productoSchema = new mongoose.Schema(
     imagen: {
       type: String, // URL o ruta de la imagen (ej: /images/productos/celular-01.jpg)
       default: "",
+    },
+    imagenes: {
+      type: [String],
+      default: [],
     },
     destacado: {
       type: Boolean,

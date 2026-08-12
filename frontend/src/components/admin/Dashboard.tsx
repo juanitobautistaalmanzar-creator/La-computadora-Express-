@@ -27,6 +27,8 @@ const PRODUCT_CATEGORIES = [
   { value: "parlantes", label: "Parlantes" },
   { value: "cables", label: "Cables" },
   { value: "accesorios", label: "Accesorios" },
+  { value: "cargadores_portatil", label: "Cargadores Portátil" },
+  { value: "cargadores_celular", label: "Cargadores Celular" },
   { value: "otros", label: "Otros" },
 ];
 
@@ -103,6 +105,7 @@ export default function Dashboard() {
     categoria: "celulares",
     stock: 0,
     imagen: "",
+    imagenes: [] as string[],
     destacado: false,
     disponible: true,
   });
@@ -195,6 +198,7 @@ export default function Dashboard() {
       categoria: "celulares",
       stock: 0,
       imagen: "",
+      imagenes: [],
       destacado: false,
       disponible: true,
     });
@@ -233,6 +237,7 @@ export default function Dashboard() {
         categoria: item.categoria,
         stock: item.stock,
         imagen: item.imagen ?? "",
+        imagenes: item.imagenes ?? [],
         destacado: item.destacado,
         disponible: item.disponible,
       });
@@ -296,6 +301,53 @@ export default function Dashboard() {
     } finally {
       setSubiendoImagen(false);
     }
+  };
+
+  const handleUploadImagenesAdicionales = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setSubiendoImagen(true);
+    setFormError(null);
+
+    const uploadPromises = Array.from(files).map(async (file) => {
+      const formData = new FormData();
+      formData.append("imagen", file);
+
+      const res = await fetch(`${API_URL}/api/productos/upload`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.exito) {
+        throw new Error(data.mensaje ?? "Error al subir una de las imágenes.");
+      }
+      return data.url as string;
+    });
+
+    try {
+      const urls = await Promise.all(uploadPromises);
+      setFormProd((prev) => ({
+        ...prev,
+        imagenes: [...prev.imagenes, ...urls],
+      }));
+    } catch (err: any) {
+      console.error(err);
+      setFormError(err.message ?? "Error de red al subir imágenes adicionales.");
+    } finally {
+      setSubiendoImagen(false);
+    }
+  };
+
+  const eliminarImagenAdicional = (index: number) => {
+    setFormProd((prev) => ({
+      ...prev,
+      imagenes: prev.imagenes.filter((_, idx) => idx !== index),
+    }));
   };
 
   // Guardar datos (Crear o Editar)
@@ -1007,7 +1059,7 @@ export default function Dashboard() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-ink/60">Imagen (URL o subir archivo)</label>
+                      <label className="mb-1 block text-xs font-medium text-ink/60">Imagen Principal (Portada)</label>
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -1022,6 +1074,40 @@ export default function Dashboard() {
                             type="file"
                             accept="image/*"
                             onChange={handleUploadImagen}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-ink/60">Imágenes Adicionales (Carrusel Trasero)</label>
+                      
+                      {formProd.imagenes && formProd.imagenes.length > 0 && (
+                        <div className="mb-3 flex flex-wrap gap-2.5 rounded-xl border border-dashed border-mist bg-paper/40 p-3">
+                          {formProd.imagenes.map((imgUrl, idx) => (
+                            <div key={idx} className="relative group h-16 w-16 overflow-hidden rounded-lg border border-mist bg-white shadow-sm">
+                              <img src={imgUrl} alt={`Adicional ${idx}`} className="h-full w-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={() => eliminarImagenAdicional(idx)}
+                                className="absolute inset-0 flex items-center justify-center bg-red-600/85 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
+                              >
+                                Eliminar
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="flex gap-2">
+                        <label className="relative flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-mist bg-paper py-2.5 text-xs font-semibold text-ink/65 cursor-pointer hover:bg-mist/30 transition-colors">
+                          <span>{subiendoImagen ? "Subiendo..." : "➕ Subir Imágenes Adicionales (Multiselección)"}</span>
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/*"
+                            onChange={handleUploadImagenesAdicionales}
                             className="hidden"
                           />
                         </label>

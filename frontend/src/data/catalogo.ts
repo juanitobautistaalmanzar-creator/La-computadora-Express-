@@ -52,7 +52,7 @@ export const servicios: Servicio[] = [
 
 export type Producto = {
   id: string;
-  categoria: "Celulares" | "Computadores" | "Portátiles" | "Televisores" | "Parlantes" | "Cables";
+  categoria: string;
   nombre: string;
   detalle: string;
   precio: string;
@@ -75,4 +75,6 @@ export const categoriasProductos = [
   "Televisores",
   "Parlantes",
   "Cables",
+  "Cargadores Portátil",
+  "Cargadores Celular",
 ] as const;

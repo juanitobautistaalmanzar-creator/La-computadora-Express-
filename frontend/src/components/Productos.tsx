@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { categoriasProductos } from "../data/catalogo";
 import { SectionHeading } from "./Servicios";
-import { Sparkles, RotateCcw, ShoppingCart } from "lucide-react";
+import { Sparkles, RotateCcw, ShoppingCart, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useSeo } from "../hooks/useSeo";
 
@@ -19,6 +19,8 @@ const GRADIENTS: Record<string, string> = {
   cables: "from-spark/20 to-mist",
   impresoras: "from-circuit/15 to-mist",
   accesorios: "from-spark/15 to-white",
+  cargadores_portatil: "from-circuit/25 to-spark/20",
+  cargadores_celular: "from-signal/25 to-mist",
   otros: "from-mist to-white",
 };
 
@@ -30,6 +32,8 @@ const CATEGORY_MAP_TO_DB: Record<string, string> = {
   "Televisores": "televisores",
   "Parlantes": "parlantes",
   "Cables": "cables",
+  "Cargadores Portátil": "cargadores_portatil",
+  "Cargadores Celular": "cargadores_celular",
 };
 
 const CATEGORY_MAP_TO_UI: Record<string, string> = {
@@ -41,6 +45,8 @@ const CATEGORY_MAP_TO_UI: Record<string, string> = {
   cables: "Cables",
   impresoras: "Impresoras",
   accesorios: "Accesorios",
+  cargadores_portatil: "Cargadores Portátil",
+  cargadores_celular: "Cargadores Celular",
   otros: "Otros",
 };
 
@@ -52,6 +58,7 @@ type ProductoDB = {
   categoria: string;
   disponible: boolean;
   imagen?: string;
+  imagenes?: string[];
 };
 
 export default function Productos() {
@@ -194,9 +201,28 @@ function TarjetaProducto({
   formatoPrecio: (val: number) => string;
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
+  const [idxImagen, setIdxImagen] = useState(0);
   const { agregarProducto } = useCart();
   const { usuario } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isFlipped) {
+      setIdxImagen(0);
+    }
+  }, [isFlipped]);
+
+  const listaImagenes = p.imagenes && p.imagenes.length > 0 ? p.imagenes : (p.imagen ? [p.imagen] : []);
+
+  const sigImagen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIdxImagen((prev) => (prev + 1) % listaImagenes.length);
+  };
+
+  const antImagen = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIdxImagen((prev) => (prev - 1 + listaImagenes.length) % listaImagenes.length);
+  };
 
   const handleAgregar = (e: any) => {
     e.stopPropagation();
@@ -324,20 +350,46 @@ function TarjetaProducto({
             </button>
           </div>
 
-          {/* Características */}
-          <div className="my-4 flex-1 overflow-y-auto pr-1">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-white/50 mb-2">
-              Detalles del equipo:
-            </p>
-            <ul className="space-y-2">
-              {p.descripcion.split("·").map((carac, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-xs text-white/95 leading-relaxed">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-spark" />
-                  <span>{carac.trim()}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* Mercado Libre Style Image Gallery */}
+          {listaImagenes.length > 0 && (
+            <div className="mt-3">
+              {/* Visor de Imagen Grande */}
+              <div className="relative h-[220px] w-full overflow-hidden rounded-xl border border-white/10 bg-white/5 flex items-center justify-center p-2 group/gallery">
+                <img
+                  src={listaImagenes[idxImagen]}
+                  alt={`${p.nombre} - Vista grande`}
+                  className="h-full w-full object-contain rounded-lg transition-all duration-300"
+                />
+
+                {/* Flechas de navegación rápidas */}
+                {listaImagenes.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={antImagen}
+                      className="absolute left-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 transition-colors cursor-pointer select-none"
+                      title="Anterior"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={sigImagen}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white hover:bg-black/60 transition-colors cursor-pointer select-none"
+                      title="Siguiente"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+
+                    {/* Burbuja indicadora de imagen activa */}
+                    <div className="absolute bottom-2 right-2 bg-black/60 px-2 py-0.5 rounded text-[10px] font-mono tracking-wider text-white">
+                      {idxImagen + 1} / {listaImagenes.length}
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Footer de la parte trasera */}
           <div className="border-t border-white/10 pt-4 mt-auto">
