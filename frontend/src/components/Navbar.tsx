@@ -451,11 +451,12 @@ export default function Navbar() {
                               className="group flex items-center justify-between gap-3 rounded-xl border border-transparent p-2 hover:border-mist hover:bg-paper/40 transition-all cursor-pointer"
                               onClick={() => {
                                 setSearchOpen(false);
+                                sessionStorage.setItem("enfocar_producto_id", p._id);
                                 navigate("/#productos");
-                                setTimeout(() => {
-                                  const el = document.getElementById("productos");
-                                  el?.scrollIntoView({ behavior: "smooth" });
-                                }, 150);
+                                const event = new CustomEvent("enfocar-producto", {
+                                  detail: { productoId: p._id },
+                                });
+                                window.dispatchEvent(event);
                               }}
                             >
                               <div className="flex items-center gap-3 min-w-0">

@@ -95,6 +95,46 @@ export default function Productos() {
     cargarProductos();
   }, []);
 
+  useEffect(() => {
+    const handleEnfocar = (e: Event) => {
+      const { productoId } = (e as CustomEvent).detail;
+      setActiva("Todos");
+
+      setTimeout(() => {
+        const el = document.getElementById(`producto-${productoId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("highlight-card");
+          setTimeout(() => {
+            el.classList.remove("highlight-card");
+          }, 2000);
+        }
+      }, 200);
+    };
+
+    window.addEventListener("enfocar-producto", handleEnfocar);
+    return () => window.removeEventListener("enfocar-producto", handleEnfocar);
+  }, []);
+
+  useEffect(() => {
+    const pendingFocus = sessionStorage.getItem("enfocar_producto_id");
+    if (pendingFocus && productos.length > 0) {
+      sessionStorage.removeItem("enfocar_producto_id");
+      setActiva("Todos");
+
+      setTimeout(() => {
+        const el = document.getElementById(`producto-${pendingFocus}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("highlight-card");
+          setTimeout(() => {
+            el.classList.remove("highlight-card");
+          }, 2000);
+        }
+      }, 350);
+    }
+  }, [productos]);
+
   const categoriaDb = CATEGORY_MAP_TO_DB[activa];
   const filtrados =
     categoriaDb === "Todos"
@@ -235,6 +275,7 @@ function TarjetaProducto({
 
   return (
     <motion.div
+      id={`producto-${p._id}`}
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}

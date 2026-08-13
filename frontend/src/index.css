@@ -54,3 +54,22 @@
     linear-gradient(90deg, var(--color-mist) 1px, transparent 1px);
   background-size: 42px 42px;
 }
+
+/* Efecto de destello para resaltar una tarjeta de producto enfocada */
+@keyframes card-glow-flash {
+  0%, 100% {
+    box-shadow: none;
+    transform: scale(1);
+  }
+  30%, 70% {
+    box-shadow: 0 0 25px rgba(76, 201, 240, 0.65);
+    transform: scale(1.03);
+    border-color: var(--color-spark);
+  }
+}
+
+.highlight-card {
+  animation: card-glow-flash 2s ease-in-out;
+  border-radius: 1rem;
+  z-index: 10;
+}
