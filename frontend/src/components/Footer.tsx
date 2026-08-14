@@ -61,6 +61,9 @@ export default function Footer() {
                     Cr 77a No.66-39 Villa Luz, Bogotá, Colombia
                   </a>
                 </li>
+                <li className="pt-1 text-xs text-ink/50 font-mono">
+                  🕒 Horario: Lun - Sáb: 9:00 AM - 8:00 PM
+                </li>
               </ul>
             </div>
           </div>

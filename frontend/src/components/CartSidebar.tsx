@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { X, Trash2, Plus, Minus, ShoppingCart, Send, MapPin, Truck, Store } from "lucide-react";
+import { X, Trash2, Plus, Minus, ShoppingCart, Send, MapPin, Truck, Store, Clock } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { whatsappLink } from "../lib/whatsapp";
+import { estaEnHorarioAtencion } from "../lib/horario";
 
 const GRADIENTS: Record<string, string> = {
   celulares: "from-signal/25 to-spark/20",
@@ -353,9 +354,19 @@ export default function CartSidebar() {
                         Dirección: Cr 77a No.66-39 Villa Luz, Bogotá D.C.
                       </p>
                       <p className="text-[9px] opacity-80 mt-1">
-                        Horario: Lunes a sábado de 9:00 a.m. a 6:00 p.m.
+                        Horario: Lunes a Sábado de 9:00 a.m. a 8:00 p.m.
                       </p>
                     </div>
+                  </div>
+                )}
+
+                {/* Aviso fuera de horario */}
+                {!estaEnHorarioAtencion() && (
+                  <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 leading-snug">
+                    <Clock size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                    <span>
+                      <strong>Aviso de Horario:</strong> Estamos fuera de atención presencial (Lunes a Sábado 9:00 AM - 8:00 PM). Tu compra quedará registrada y se procesará a las 9:00 AM de nuestro próximo día hábil.
+                    </span>
                   </div>
                 )}
 

@@ -1,5 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import BannerHorario from "./components/BannerHorario";
 import Hero from "./components/Hero";
 import Servicios from "./components/Servicios";
 import Productos from "./components/Productos";
@@ -58,7 +59,7 @@ function LandingPage() {
           "Saturday",
         ],
         "opens": "09:00",
-        "closes": "18:00",
+        "closes": "20:00",
       },
     ],
     "sameAs": [
@@ -71,6 +72,7 @@ function LandingPage() {
       <script type="application/ld+json">
         {JSON.stringify(localBusinessSchema)}
       </script>
+      <BannerHorario />
       <Navbar />
       <main>
         <Hero />
