@@ -66,6 +66,42 @@ export default function Servicios() {
     cargarServicios();
   }, []);
 
+  useEffect(() => {
+    const handleEnfocar = (e: Event) => {
+      const { servicioId } = (e as CustomEvent).detail;
+      setTimeout(() => {
+        const el = document.getElementById(`servicio-${servicioId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("highlight-card");
+          setTimeout(() => {
+            el.classList.remove("highlight-card");
+          }, 2000);
+        }
+      }, 200);
+    };
+
+    window.addEventListener("enfocar-servicio", handleEnfocar);
+    return () => window.removeEventListener("enfocar-servicio", handleEnfocar);
+  }, []);
+
+  useEffect(() => {
+    const pendingFocus = sessionStorage.getItem("enfocar_servicio_id");
+    if (pendingFocus && servicios.length > 0) {
+      sessionStorage.removeItem("enfocar_servicio_id");
+      setTimeout(() => {
+        const el = document.getElementById(`servicio-${pendingFocus}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("highlight-card");
+          setTimeout(() => {
+            el.classList.remove("highlight-card");
+          }, 2000);
+        }
+      }, 350);
+    }
+  }, [servicios]);
+
   const handleCotizar = (sNombre: string) => {
     if (!usuario) {
       // Exigir inicio de sesión
@@ -166,6 +202,7 @@ function TarjetaServicio({
 
   return (
     <motion.div
+      id={`servicio-${s._id}`}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}

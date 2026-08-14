@@ -505,11 +505,12 @@ export default function Navbar() {
                               className="group flex items-center justify-between gap-3 rounded-xl border border-transparent p-2 hover:border-mist hover:bg-paper/40 transition-all cursor-pointer"
                               onClick={() => {
                                 setSearchOpen(false);
+                                sessionStorage.setItem("enfocar_servicio_id", s._id);
                                 navigate("/#servicios");
-                                setTimeout(() => {
-                                  const el = document.getElementById("servicios");
-                                  el?.scrollIntoView({ behavior: "smooth" });
-                                }, 150);
+                                const event = new CustomEvent("enfocar-servicio", {
+                                  detail: { servicioId: s._id },
+                                });
+                                window.dispatchEvent(event);
                               }}
                             >
                               <div className="flex items-center gap-3 min-w-0">
