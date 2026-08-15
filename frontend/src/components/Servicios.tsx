@@ -115,14 +115,6 @@ export default function Servicios() {
     window.open(link, "_blank", "noreferrer");
   };
 
-  const formatoPrecio = (valor: number) => {
-    return new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      minimumFractionDigits: 0,
-    }).format(valor);
-  };
-
   return (
     <section id="servicios" className="mx-auto max-w-7xl px-6 py-24 md:px-10">
       <SectionHeading
@@ -151,7 +143,6 @@ export default function Servicios() {
               s={s}
               i={i}
               handleCotizar={handleCotizar}
-              formatoPrecio={formatoPrecio}
             />
           ))}
         </div>
@@ -190,12 +181,10 @@ function TarjetaServicio({
   s,
   i,
   handleCotizar,
-  formatoPrecio,
 }: {
   s: ServicioDB;
   i: number;
   handleCotizar: (nombre: string) => void;
-  formatoPrecio: (valor: number) => string;
 }) {
   const [isFlipped, setIsFlipped] = useState(false);
   const Icon = ICONS[s.icono] ?? Wrench;
@@ -293,13 +282,6 @@ function TarjetaServicio({
 
           {/* Detalles */}
           <div className="my-3 flex-1 overflow-y-auto pr-1">
-            <p className="text-[10px] font-mono uppercase tracking-wider text-spark/70 mb-1">
-              Precio Estimado:
-            </p>
-            <p className="text-sm font-semibold text-white font-mono mb-3">
-              {s.precioAproximado > 0 ? formatoPrecio(s.precioAproximado) : "Según diagnóstico"}
-            </p>
-
             <p className="text-[10px] font-mono uppercase tracking-wider text-spark/70 mb-1">
               Plazo de Entrega:
             </p>

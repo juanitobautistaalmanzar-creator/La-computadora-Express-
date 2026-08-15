@@ -674,7 +674,6 @@ export default function Dashboard() {
                       <>
                         <th className="p-4">Nombre</th>
                         <th className="p-4">Categoría</th>
-                        <th className="p-4">Precio Aprox.</th>
                         <th className="p-4">Tiempo</th>
                         <th className="p-4">Estado</th>
                       </>
@@ -785,11 +784,6 @@ export default function Dashboard() {
                           </td>
                           <td className="p-4 capitalize font-mono text-xs text-signal">
                             {s.categoria}
-                          </td>
-                          <td className="p-4 font-mono font-medium text-ink">
-                            {s.precioAproximado > 0
-                              ? `$${s.precioAproximado.toLocaleString("es-CO")}`
-                              : "Diagnóstico"}
                           </td>
                           <td className="p-4 text-xs font-mono">{s.tiempoEstimado}</td>
                           <td className="p-4">
@@ -1176,20 +1170,7 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                      <div className="sm:col-span-2">
-                        <label className="mb-1 block text-xs font-medium text-ink/60">
-                          Precio Aproximado (COP, 0 = según diagnóstico)
-                        </label>
-                        <input
-                          type="number"
-                          required
-                          min={0}
-                          value={formServ.precioAproximado || ""}
-                          onChange={(e) => setFormServ({ ...formServ, precioAproximado: Number(e.target.value) })}
-                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
-                        />
-                      </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label className="mb-1 block text-xs font-medium text-ink/60">Icono</label>
                         <select
@@ -1204,20 +1185,19 @@ export default function Dashboard() {
                           ))}
                         </select>
                       </div>
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block text-xs font-medium text-ink/60">
-                        Tiempo Estimado (ej. 2-3 días hábiles)
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="1-2 días"
-                        value={formServ.tiempoEstimado}
-                        onChange={(e) => setFormServ({ ...formServ, tiempoEstimado: e.target.value })}
-                        className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
-                      />
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-ink/60">
+                          Tiempo Estimado (ej. 2-3 días hábiles)
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="1-2 días"
+                          value={formServ.tiempoEstimado}
+                          onChange={(e) => setFormServ({ ...formServ, tiempoEstimado: e.target.value })}
+                          className="w-full rounded-xl border border-mist bg-paper px-3.5 py-2 text-sm text-ink outline-none transition-colors focus:border-signal"
+                        />
+                      </div>
                     </div>
 
                     <div>
