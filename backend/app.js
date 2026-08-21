@@ -45,6 +45,8 @@ const limitadorContacto = rateLimit({
 // Middlewares globales
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  "https://lacomputadoraexpress.shop",
+  "https://www.lacomputadoraexpress.shop",
   "http://localhost:5500",
   "http://127.0.0.1:5500",
   "http://localhost:5173",
