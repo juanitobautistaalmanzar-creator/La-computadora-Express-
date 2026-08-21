@@ -1,6 +1,7 @@
 const Compra = require("../models/Compra.model");
 const OrdenServicio = require("../models/OrdenServicio.model");
 const Usuario = require("../models/Usuario.model");
+const Producto = require("../models/Producto.model");
 const pdfGenerator = require("../utils/pdfGenerator");
 const { enviarCorreoFacturaCompra, enviarCorreoReciboServicio } = require("../config/mailer");
 
@@ -8,16 +9,45 @@ const { enviarCorreoFacturaCompra, enviarCorreoReciboServicio } = require("../co
 
 exports.crearCompra = async (req, res) => {
   try {
-    const { items, total, metodoEntrega, direccion } = req.body;
+    const { items, metodoEntrega, direccion } = req.body;
 
-    if (!items || items.length === 0 || !total) {
-      return res.status(400).json({ exito: false, mensaje: "Datos de compra incompletos." });
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ exito: false, mensaje: "La compra debe incluir al menos un producto." });
+    }
+
+    // Recalcular el precio total y verificar precios oficiales en MongoDB (Seguridad SEC-001)
+    let totalCalculadoServidor = 0;
+    const itemsValidados = [];
+
+    for (const item of items) {
+      if (!item._id || !item.cantidad || item.cantidad <= 0) {
+        return res.status(400).json({ exito: false, mensaje: "Datos de producto inválidos en el carrito." });
+      }
+
+      const productoDb = await Producto.findById(item._id);
+      if (!productoDb) {
+        return res.status(404).json({ exito: false, mensaje: `El producto '${item.nombre || item._id}' ya no existe o no está disponible.` });
+      }
+
+      const cantidadInt = Math.max(1, Math.floor(Number(item.cantidad)));
+      const subtotalItem = productoDb.precio * cantidadInt;
+      totalCalculadoServidor += subtotalItem;
+
+      itemsValidados.push({
+        _id: productoDb._id.toString(),
+        nombre: productoDb.nombre,
+        descripcion: productoDb.descripcion,
+        precio: productoDb.precio, // Precio oficial verificado de la BD
+        categoria: productoDb.categoria,
+        imagen: productoDb.imagen,
+        cantidad: cantidadInt,
+      });
     }
 
     const nuevaCompra = new Compra({
       usuario: req.usuario.id,
-      items,
-      total,
+      items: itemsValidados,
+      total: totalCalculadoServidor, // Total verificado e inmutable en el servidor
       metodoEntrega,
       direccion,
       estadoPago: "pendiente", // Por defecto pendiente
