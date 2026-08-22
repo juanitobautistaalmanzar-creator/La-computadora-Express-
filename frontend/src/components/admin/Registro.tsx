@@ -32,6 +32,11 @@ export default function Registro() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!aceptaPolitica) {
+      setError("Debes aceptar los términos de servicio y la política de privacidad para crear tu cuenta.");
+      return;
+    }
+
     setCargando(true);
     setError(null);
 
@@ -181,13 +186,13 @@ export default function Registro() {
               className="mt-0.5 h-4 w-4 shrink-0 rounded border-mist text-signal focus:ring-0 cursor-pointer"
             />
             <label htmlFor="acepta-politica" className="text-xs leading-normal text-ink/70">
-              Acepto la{" "}
+              Acepto los{" "}
               <button
                 type="button"
                 onClick={() => setModalPoliticaAbierto(true)}
                 className="font-semibold text-signal underline hover:text-circuit cursor-pointer"
               >
-                Política de Tratamiento de Datos Personales (Ley 1581)
+                términos de servicio y la política de privacidad
               </button>
             </label>
           </div>
