@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
 
 const LINKS = [
   { href: "#servicios", label: "Servicios" },
   { href: "#productos", label: "Productos" },
   { href: "#nosotros", label: "Nosotros" },
+  { href: "#testimonios", label: "Testimonios" },
   { href: "#contacto", label: "Contacto" },
 ];
 
@@ -38,6 +40,11 @@ export default function Footer() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link to="/politica-datos" className="text-sm text-signal hover:underline font-medium">
+                    Política de Datos (Ley 1581)
+                  </Link>
+                </li>
               </ul>
             </div>
 

@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { ArrowLeft, KeyRound, Mail, User } from "lucide-react";
 import { motion } from "motion/react";
 import { useSeo } from "../../hooks/useSeo";
+import PoliticaDatosModal from "../PoliticaDatosModal";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
@@ -24,6 +25,8 @@ export default function Registro() {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
+  const [modalPoliticaAbierto, setModalPoliticaAbierto] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -168,14 +171,40 @@ export default function Registro() {
             </div>
           </div>
 
+          <div className="flex items-start gap-2.5 pt-1">
+            <input
+              id="acepta-politica"
+              type="checkbox"
+              required
+              checked={aceptaPolitica}
+              onChange={(e) => setAceptaPolitica(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-mist text-signal focus:ring-0 cursor-pointer"
+            />
+            <label htmlFor="acepta-politica" className="text-xs leading-normal text-ink/70">
+              Acepto la{" "}
+              <button
+                type="button"
+                onClick={() => setModalPoliticaAbierto(true)}
+                className="font-semibold text-signal underline hover:text-circuit cursor-pointer"
+              >
+                Política de Tratamiento de Datos Personales (Ley 1581)
+              </button>
+            </label>
+          </div>
+
           <button
             type="submit"
-            disabled={cargando}
-            className="w-full rounded-full bg-ink py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
+            disabled={cargando || !aceptaPolitica}
+            className="w-full rounded-full bg-ink py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
           >
             {cargando ? "Registrando..." : "Registrarme"}
           </button>
         </form>
+
+        <PoliticaDatosModal
+          isOpen={modalPoliticaAbierto}
+          onClose={() => setModalPoliticaAbierto(false)}
+        />
 
         <div className="mt-8 text-center border-t border-mist pt-6">
           <p className="text-xs text-ink/50">

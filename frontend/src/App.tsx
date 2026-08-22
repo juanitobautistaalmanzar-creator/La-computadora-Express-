@@ -14,6 +14,7 @@ import Registro from "./components/admin/Registro";
 import Dashboard from "./components/admin/Dashboard";
 import OlvidePassword from "./components/admin/OlvidePassword";
 import RestablecerPassword from "./components/admin/RestablecerPassword";
+import PoliticaDatos from "./components/PoliticaDatos";
 import CartSidebar from "./components/CartSidebar";
 import { useSeo } from "./hooks/useSeo";
 
@@ -98,6 +99,7 @@ function App() {
         <Route path="/admin/dashboard" element={<Dashboard />} />
         <Route path="/olvide-password" element={<OlvidePassword />} />
         <Route path="/restablecer-password" element={<RestablecerPassword />} />
+        <Route path="/politica-datos" element={<PoliticaDatos />} />
       </Routes>
       <CartSidebar />
     </div>

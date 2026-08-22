@@ -1,12 +1,17 @@
-import { type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { SectionHeading } from "./Servicios";
 import { whatsappLink } from "../lib/whatsapp";
+import PoliticaDatosModal from "./PoliticaDatosModal";
 
 export default function Contacto() {
+  const [modalPoliticaAbierto, setModalPoliticaAbierto] = useState(false);
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
+
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!aceptaPolitica) return;
 
     const form = new FormData(e.currentTarget);
     const nombre = form.get("nombre") as string;
@@ -48,7 +53,7 @@ export default function Contacto() {
             >
               <InfoCard icon={MapPin} title="Ubicación" text="Bogotá, Colombia — Ver en Google Maps →" />
             </a>
-            <InfoCard icon={Clock} title="Horario" text="Lunes a sábado, 9:00 a.m. – 6:00 p.m." />
+            <InfoCard icon={Clock} title="Horario" text="Lunes a sábado, 9:00 a.m. – 8:00 p.m." />
             <InfoCard icon={Phone} title="Teléfono / WhatsApp" text="+57 313 250 6003" />
 
             {/* Mapa de Google Maps */}
@@ -92,13 +97,40 @@ export default function Contacto() {
               />
             </div>
 
+            <div className="flex items-start gap-2.5 pt-1">
+              <input
+                id="acepta-politica-contacto"
+                type="checkbox"
+                required
+                checked={aceptaPolitica}
+                onChange={(e) => setAceptaPolitica(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-mist text-signal focus:ring-0 cursor-pointer"
+              />
+              <label htmlFor="acepta-politica-contacto" className="text-xs leading-normal text-ink/70">
+                Acepto el tratamiento de mis datos personales según la{" "}
+                <button
+                  type="button"
+                  onClick={() => setModalPoliticaAbierto(true)}
+                  className="font-semibold text-signal underline hover:text-circuit cursor-pointer"
+                >
+                  Ley 1581 de 2012
+                </button>
+              </label>
+            </div>
+
             <button
               type="submit"
-              className="w-full rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 cursor-pointer"
+              disabled={!aceptaPolitica}
+              className="w-full rounded-full bg-ink px-6 py-3.5 text-sm font-medium text-paper transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               Enviar mensaje
             </button>
           </motion.form>
+
+          <PoliticaDatosModal
+            isOpen={modalPoliticaAbierto}
+            onClose={() => setModalPoliticaAbierto(false)}
+          />
         </div>
       </div>
     </section>
