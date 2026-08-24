@@ -71,6 +71,30 @@ export default function CartSidebar() {
     }).format(valor);
   };
 
+  const handleVerCatalogo = () => {
+    setIsCartOpen(false);
+
+    if (window.location.pathname !== "/") {
+      navigate("/#productos");
+      setTimeout(() => {
+        const el = document.getElementById("productos");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 300);
+      return;
+    }
+
+    setTimeout(() => {
+      const el = document.getElementById("productos");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.location.hash = "#productos";
+      }
+    }, 150);
+  };
+
   const handleCompra = () => {
     if (!usuario) {
       setIsCartOpen(false);
@@ -203,10 +227,10 @@ export default function CartSidebar() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setIsCartOpen(false)}
-                    className="mt-5 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer"
+                    onClick={handleVerCatalogo}
+                    className="mt-5 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-paper transition-opacity hover:opacity-90 cursor-pointer shadow-sm"
                   >
-                    Ver catálogo
+                    Ver catálogo →
                   </button>
                 </div>
               ) : (
