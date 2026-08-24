@@ -522,35 +522,37 @@ export default function Dashboard() {
       <div className="pointer-events-none absolute bottom-[-10%] left-[-10%] h-[380px] w-[380px] rounded-full bg-signal/10 blur-[120px] z-0" />
 
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-mist bg-white/80 backdrop-blur-md px-6 py-4 md:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div className="flex items-center gap-3.5">
+      <header className="sticky top-0 z-40 border-b border-mist bg-white/80 backdrop-blur-md px-4 py-3 sm:px-6 sm:py-4 md:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
             <img
               src="/logo.png"
               alt="La Computadora Express"
-              className="h-8 w-auto object-contain md:h-9"
+              className="h-7 w-auto shrink-0 object-contain sm:h-8 md:h-9"
             />
-            <div className="border-l border-mist pl-3 py-0.5">
-              <h1 className="font-display text-base font-bold text-ink leading-tight">
+            <div className="border-l border-mist pl-2.5 sm:pl-3 py-0.5 min-w-0">
+              <h1 className="font-display text-xs sm:text-base font-bold text-ink leading-tight truncate">
                 Panel de Administración
               </h1>
-              <p className="text-xs text-ink/50">José Jimmy Roncancio</p>
+              <p className="text-[10px] sm:text-xs text-ink/50 truncate max-w-[140px] sm:max-w-none">
+                José Jimmy Roncancio
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               to="/"
-              className="flex items-center gap-1.5 rounded-full border border-mist px-4 py-2 text-xs font-medium text-ink transition-colors hover:bg-mist"
+              className="flex items-center gap-1 sm:gap-1.5 rounded-full border border-mist px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium text-ink transition-colors hover:bg-mist"
             >
-              <Home size={14} />
-              Ver tienda
+              <Home size={13} className="shrink-0" />
+              <span>Ver tienda</span>
             </Link>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 rounded-full bg-red-50 border border-red-100 px-4 py-2 text-xs font-medium text-red-600 transition-colors hover:bg-red-100"
+              className="flex items-center gap-1 sm:gap-1.5 rounded-full bg-red-50 border border-red-100 px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium text-red-600 transition-colors hover:bg-red-100 cursor-pointer"
             >
-              <LogOut size={14} />
-              Salir
+              <LogOut size={13} className="shrink-0" />
+              <span>Salir</span>
             </button>
           </div>
         </div>
