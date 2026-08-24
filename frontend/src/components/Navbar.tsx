@@ -47,6 +47,36 @@ export default function Navbar() {
   const [allServices, setAllServices] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // Navegación suave responsiva (Móvil y Escritorio)
+  const handleNavClick = (href: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    setOpen(false); // Cerrar el menú móvil inmediatamente
+
+    const sectionId = href.replace("#", "");
+
+    // Si no estamos en la página principal, navegar primero a la raíz
+    if (window.location.pathname !== "/") {
+      navigate(`/${href}`);
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 300);
+      return;
+    }
+
+    // Si ya estamos en la página principal, esperar 120ms a que la animación de cierre inicie y hacer scroll suave
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      } else {
+        window.location.hash = href;
+      }
+    }, 120);
+  };
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -167,7 +197,8 @@ export default function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm text-ink/70 transition-colors hover:text-ink"
+              onClick={(e) => handleNavClick(l.href, e)}
+              className="text-sm text-ink/70 transition-colors hover:text-ink cursor-pointer"
             >
               {l.label}
             </a>
@@ -301,8 +332,8 @@ export default function Navbar() {
                 <a
                   key={l.href}
                   href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-2 py-3 text-base text-ink/80 hover:bg-mist/60"
+                  onClick={(e) => handleNavClick(l.href, e)}
+                  className="rounded-lg px-2 py-3 text-base text-ink/80 hover:bg-mist/60 cursor-pointer transition-colors"
                 >
                   {l.label}
                 </a>
